@@ -7,3 +7,5 @@ rust-version.workspace = true
 [dependencies]
 cosmwasm-schema.workspace = true
 cosmwasm-std.workspace = true
+cw20.workspace = true
+dandelion-math.workspace = true

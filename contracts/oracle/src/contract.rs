@@ -87,10 +87,11 @@ pub fn execute(
             for feeder in &remove {
                 FEEDERS.remove(deps.storage, &deps.api.addr_validate(feeder)?);
             }
+            // One attribute per feeder: the chain rejects attributes with empty values.
             Ok(Response::new()
                 .add_attribute("action", "set_feeders")
-                .add_attribute("added", add.join(","))
-                .add_attribute("removed", remove.join(",")))
+                .add_attributes(add.iter().map(|a| ("add_feeder", a)))
+                .add_attributes(remove.iter().map(|a| ("remove_feeder", a))))
         }
     }
 }

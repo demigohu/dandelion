@@ -1,5 +1,5 @@
 [workspace]
-members = ["packages/*", "contracts/*"]
+members = ["packages/*", "contracts/*", "integration-tests"]
 resolver = "2"
 
 [workspace.package]
@@ -13,8 +13,12 @@ cosmwasm-std = { version = "1.5", features = ["stargate"] }
 cw-storage-plus = "1.2"
 cw2 = "1.1"
 thiserror = "1"
+cw20 = "1.1"
+cw20-base = { version = "1.1", features = ["library"] }
+cw-multi-test = "0.20"
 dandelion-types = { path = "packages/dandelion-types" }
 dandelion-testing = { path = "packages/dandelion-testing" }
+dandelion-math = { path = "packages/dandelion-math" }
 
 [profile.release]
 opt-level = 3

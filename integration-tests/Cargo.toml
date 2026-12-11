@@ -1,0 +1,20 @@
+[package]
+name = "integration-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", default-features = false }
+cosmwasm-std.workspace = true
+cw-multi-test.workspace = true
+cw20.workspace = true
+cw20-base.workspace = true
+dandelion-math.workspace = true
+dandelion-types.workspace = true
+address-provider = { path = "../contracts/address-provider", features = ["library"] }
+identity = { path = "../contracts/identity", features = ["library"] }
+market = { path = "../contracts/market", features = ["library"] }
+oracle = { path = "../contracts/oracle", features = ["library"] }

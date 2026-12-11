@@ -57,7 +57,8 @@ dandelion/
 ├── packages/
 │   ├── dandelion-types/        all messages and shared structs (one source of truth for every contract and the TS client)
 │   ├── dandelion-math/         fixed-point math, interest model, index updates, rounding helpers
-│   └── dandelion-testing/      cw-multi-test harness: full deployment, DID Stargate mock, scenario helpers
+│   └── dandelion-testing/      unit-test helpers (mock address provider)
+├── integration-tests/          cw-multi-test harness: full deployment, DID Stargate mock, scenario tests
 ├── apps/web/                   Next.js frontend (the current create-next-app moves here)
 ├── scripts/                    TypeScript: deploy, configure, oracle feeder, liquidator bot, seed data
 ├── deployments/testnet.json    code IDs, contract addresses, deploy tx hashes
@@ -269,11 +270,10 @@ pub struct ReserveState {
 USER_RESERVES: Map<(&Addr, &str /*asset key*/), UserReserve>
 pub struct UserReserve { supply_scaled: Uint128, debt_scaled: Uint128, collateral: bool }
 
-USER_ASSETS: Map<&Addr, Vec<String>>     // reserves the user touches (≤ max_reserves)
 ADDRESS_DID: Map<&Addr, String>          // set on first borrow
 DID_DEBT: Map<(&str /*did*/, &str /*asset*/), Uint128>   // scaled debt per identity
 USERS: Map<&Addr, Empty>                 // paging for bots and the dashboard
-FLASH_LOCK: Item<Option<FlashLoanState>>
+FLASH_LOCK: Item<Option<FlashLoanState>>  // added with flash loans
 ```
 
 **Execute — users**
@@ -305,9 +305,7 @@ Every reserve config is validated on save: `max_ltv < liquidation_threshold`, `l
 | `Config {}` | Global config |
 | `Reserve { asset }` / `Reserves {}` | Config + state with indexes and rates brought up to the current block |
 | `UserPosition { address }` | Per reserve: supplied, borrowed, collateral flag; totals in USD; health factor; borrow and withdraw capacity; identity profile (`None` if identity cannot be read, so the query itself never fails on it) |
-| `DidDebt { did }` | Identity's debt per asset and total USD |
 | `Users { start_after, limit }` | Paging over all users with positions |
-| `Preview { address, action }` | Health factor and capacities after a supply, withdraw, borrow or repay, using the contract's own math so the UI never re-implements it |
 
 Every state change emits an event with `action`, `user`, `asset`, `amount`, the new indexes, and the user's health factor afterwards, so an indexer can rebuild history from events alone.
 
@@ -392,11 +390,11 @@ Three lines, each with one job:
 5. `debt_value + amount_value ≤ capacity`.
 6. `DID debt (all assets, all of the identity's addresses) + amount_value ≤ tier.debt_limit_usd`.
 7. `total_debt + amount ≤ borrow_cap`; `amount ≤ cash`.
-8. Isolation: if the user's collateral is isolated, the asset must be `borrowable_in_isolation`, and `isolation_debt_usd + amount_value ≤ debt_ceiling_usd`.
+8. Isolation: if the user's collateral is isolated, the asset must be `borrowable_in_isolation`, and `isolation_debt_usd + face_value(amount) ≤ debt_ceiling_usd`.
 9. Write the position and `DID_DEBT`, move the tokens, update rates, send `identity.OnBorrow` (caught on error).
 
 ### 6.5b Repay, withdraw and collateral checks
-- **Repay:** no price, no identity lookup. Reduce `debt_scaled`, `DID_DEBT` and `isolation_debt_usd` (the last using the stablecoin's fixed 1.00 price). If the identity's debt is now 0, send `identity.OnDebtClosed` (caught on error). Refund any overpayment.
+- **Repay:** no price, no identity lookup. Reduce `debt_scaled`, `DID_DEBT` and `isolation_debt_usd` (the last at face value). If the identity's debt is now 0, send `identity.OnDebtClosed` (caught on error). Refund any overpayment.
 - **Withdraw / `SetCollateral { enabled: false }`:** if the user has no debt, no price is needed. Otherwise all prices must be available, and debt must stay ≤ `withdraw_capacity` afterwards.
 - **Supply:** no price, no identity. On a user's first supply of an asset with `max_ltv > 0`, the collateral flag turns on automatically, unless isolation rules forbid it (§6.7).
 
@@ -428,7 +426,7 @@ refund sent − repay
 Assets with `debt_ceiling_usd` (MEC at launch) are **isolated collateral**:
 - While a user has an isolated asset enabled as collateral, it is their **only** collateral. Enabling it fails if another collateral is on, and enabling another fails while it is on. On first supply, an isolated asset turns on as collateral only if the user has no other collateral; any asset supplied while in isolation stays off as collateral (it still earns interest).
 - In isolation, the user can borrow only assets marked `borrowable_in_isolation` (testUSD).
-- Each borrow adds its USD value to the isolated asset's `isolation_debt_usd`. Repay and liquidation subtract the repaid value, never below 0. Interest is not counted, so the ceiling tracks principal.
+- Each borrow adds its **face value** (amount ÷ 10^decimals) to the isolated asset's `isolation_debt_usd`; repay and liquidation subtract the repaid face value, never below 0. No oracle is involved, so repay never needs a price; this is why only USD stablecoins may be `borrowable_in_isolation`. Interest is not counted, so the ceiling tracks principal.
 
 ## 7. Flash loans
 
@@ -512,7 +510,7 @@ Tier defaults from §5.3. Roots durations use the demo values (120 s / 60 s / 30
 |---|---|
 | `dandelion-math` unit tests | Rate curve at and around the kink, index growth, rounding direction, decimal normalization (6 vs 8 decimals) |
 | Contract unit tests | Every execute path and every error, per contract |
-| Integration (`dandelion-testing`) | Full deployment in `cw-multi-test`. The DID Stargate path is mocked so it returns the exact JSON the chain returns, including the `DID not found` error |
+| Integration (`integration-tests`) | Full deployment in `cw-multi-test`. The DID Stargate path is mocked so it returns the exact JSON the chain returns, including the `DID not found` error |
 | Scenarios | Lender/borrower lifecycle; tier limits per kycLevel; Roots up to Puff and reset on liquidation; isolation and debt ceiling; caps; frozen/paused reserves; stale and paused prices; liquidation with bonus and protocol fee; dust rule; deficit covered by treasury and then socialized; flash loan repaid, not repaid, and reentry attempt |
 | Invariants (`proptest`) | Random sequences of supply/withdraw/borrow/repay/liquidate/price moves/time jumps across users, checking after every step: |
 
