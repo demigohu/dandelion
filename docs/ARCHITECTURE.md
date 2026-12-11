@@ -502,6 +502,16 @@ Tier defaults from §5.3. Roots durations use the demo values (120 s / 60 s / 30
 | Liquidator bot | TypeScript | Pages `Users`, reads `UserPosition`, liquidates anything with HF < 1 |
 | TS client | Generated from contract schemas (`ts-codegen`) | Typed messages for web and scripts |
 
+**Meta Earth Wallet bridge (`window.meWallet`, read from extension v3.5.10; no public docs).**
+- Methods: `connect`, `disconnect`, `getAccount`, `estimateGasFee`, `getStakingDetail`, `requestTransaction`, `on/off("accountsChanged", fn)`.
+- Every method takes **one argument: a JSON string** (`paramsStr`). Anything that is not a string is dropped silently and the call only resolves after the bridge's 5-minute timeout. `connect` params must not contain `url`.
+- `connect` resolves to `{ status: "success", addressList: [...] }` or an error object `{ status: "error", code, message }` (user rejection: `message: "cancelled"`).
+- `requestTransaction` and `estimateGasFee` take `{ transactionType, initiatingAddress, ... }`. `initiatingAddress` must be one of the addresses granted by `connect`. The wallet builds, signs (`ethsecp256k1`) and broadcasts the transaction, and resolves to `{ txHash }` (or `{ codeId }` for a store-code).
+- `ContractExecution` fields: `contractAddress` (string), `msg` (**a JSON string** of the execute message), `funds` (optional, **a JSON string** of `[{ denom, amount }]`). `estimateGasFee` resolves to `{ status: "success", gasFee, gasUsed }`.
+- Other types: `Transfer` (`toAddress`, `amount`), `CrossChainTransaction` (`chainName`, `dest`, `amount`, `bridgeFee`, `unit`), `ContractStoreCode`, `ContractInit`, `ContractDeploy`, staking types.
+- Tested on testnet (tx `EFF544C3…7141`): `requestTransaction` with `ContractExecution` simulates for real (gas wanted 405,665, used 212,904) and signs with `ethsecp256k1`. `estimateGasFee` does **not** run the contract (it returned 10,858 gas for a call the contract would reject), so the UI never relies on it; pre-checks come from the market's `UserPosition` query.
+- The frontend wraps this in one small adapter; reads go through CosmJS `CosmWasmClient` with no keys.
+
 **Cross-chain deposits (Phase 3).** ME Hub runs packet-forward-middleware, so assets can be routed through intermediate chains. It does not run ibc-hooks, so a deposit from another chain is two steps: an MBC transfer to the user's ME address, then `Supply`. The frontend can chain both.
 
 ## 11. Testing

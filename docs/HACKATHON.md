@@ -53,4 +53,4 @@ All materials in English. Use the registered team name and the team leader's ME 
 ## To verify before submission
 - MEC holder vs USDT holder counts on mainnet (dated screenshot).
 - Deployed contracts on testnet show no other money market.
-- If claiming the contract-creator gas share: a `contract_creator` event from a Dandelion transaction.
+- Contract-creator gas share: proven on testnet (PRD §9). Optionally repeat with a Dandelion contract call for the demo.

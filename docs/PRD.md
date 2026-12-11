@@ -243,7 +243,7 @@ Backstop staking, where users stake deposits as first loss in exchange for extra
 | Flash loan fee | 30% of the 0.09% fee | Treasury |
 | ME contract-creator gas share | ME Hub's fee logic sends a share of gas from single-wasm-message transactions to the contract creator (`app/ante/fee_deduct.go`, me-hub `v2.0.20`) | Deployer |
 
-The last line is not claimed publicly until a Dandelion transaction shows the `fee_to_receivers` / `contract_creator` event on-chain.
+**Verified on-chain (2026-12-11):** testnet tx `EFF544C3983F0D88969ECB4A48A636F5CB8AC9A112B3404097B100987B847141` (a contract call signed by Meta Earth Wallet) split its 10,604 umec fee as 40% contract creator, 30% global DAO fee pool, 20% KYC region owner, 10% dev operator (`fee_to_receivers` event). Because ME Hub's minimum fee is 10,000 umec, this is about 0.00004 MEC per transaction: a real but small income next to the reserve factor.
 
 ## 10. Testnet faucet
 - Each address can claim **1,000 testUSD and 0.05 testBTC every 24 hours** from the Dandelion app.
@@ -318,7 +318,6 @@ The last line is not claimed publicly until a Dandelion transaction shows the `f
 | Official MEC reference price or price feed? | Admin reference price, labeled |
 | What do `kycLevel` 3, 4 and 5 represent? | Treated as level 2 (config) |
 | Can the `kyc` sub-account query be added to the allowlist? | Sub-accounts treated as Seed |
-| Contract-creator gas share confirmation | Not claimed until proven on-chain |
 | Is WASM upload on mainnet permissionless? | Asked before Phase 2 |
 | Can one ME ID be bound to more than one main address? | Limits keyed per identity either way |
 
