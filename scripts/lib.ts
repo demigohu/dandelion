@@ -25,6 +25,8 @@ export type Deployments = {
   chainId: string;
   codes: Record<string, { codeId: number; checksum: string; txHash: string }>;
   contracts: Record<string, { address: string; codeId: number; txHash: string }>;
+  /// One-time setup steps that have no on-chain query to check, by name → tx hash.
+  setup?: Record<string, string>;
 };
 
 export type Ctx = { client: SigningCosmWasmClient; sender: string };
@@ -34,7 +36,7 @@ export function loadDeployments(): Deployments {
   const d: Deployments = JSON.parse(readFileSync(DEPLOYMENTS, "utf8"));
   // Migrating keeps old state, which new code cannot read if a stored struct changed. Codes are
   // re-uploaded too, in case the testnet was reset.
-  if (process.env.DANDELION_FRESH === "1") Object.assign(d, { codes: {}, contracts: {} });
+  if (process.env.DANDELION_FRESH === "1") Object.assign(d, { codes: {}, contracts: {}, setup: {} });
   return d;
 }
 
@@ -126,7 +128,27 @@ export async function deploy(ctx: Ctx, d: Deployments, name: string, codeId: num
   return address;
 }
 
-export async function execute(ctx: Ctx, contract: string, msg: unknown): Promise<DeliverTxResponse> {
-  const value = MsgExecuteContract.fromPartial({ sender: ctx.sender, contract, msg: json(msg), funds: [] });
+export async function execute(
+  ctx: Ctx,
+  contract: string,
+  msg: unknown,
+  funds: { denom: string; amount: string }[] = [],
+): Promise<DeliverTxResponse> {
+  const value = MsgExecuteContract.fromPartial({ sender: ctx.sender, contract, msg: json(msg), funds });
   return send(ctx, [{ typeUrl: "/cosmwasm.wasm.v1.MsgExecuteContract", value }]);
+}
+
+/** Runs a setup step once; its tx hash is recorded so re-runs skip it. */
+export async function once(d: Deployments, name: string, step: () => Promise<DeliverTxResponse>) {
+  d.setup ??= {};
+  if (d.setup[name]) return;
+  const result = await step();
+  d.setup[name] = result.transactionHash;
+  saveDeployments(d);
+  console.log(`${name} (${result.transactionHash})`);
+}
+
+/** MRC-20 `Send` to a contract with a hook message. */
+export function sendMsg(contract: string, amount: string, hook: unknown) {
+  return { send: { contract, amount, msg: Buffer.from(JSON.stringify(hook)).toString("base64") } };
 }

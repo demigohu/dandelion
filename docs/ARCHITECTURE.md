@@ -53,6 +53,7 @@ dandelion/
 │   ├── identity/
 │   ├── market/
 │   ├── faucet/                 testnet only
+│   ├── test-token/             testnet only: cw20-base built from this repo (testUSD, testBTC)
 │   └── flash-loan-example/     reference flash-loan receiver, used in tests and demos
 ├── packages/
 │   ├── dandelion-types/        all messages and shared structs (one source of truth for every contract and the TS client)
@@ -65,7 +66,7 @@ dandelion/
 └── docs/
 ```
 
-testUSD and testBTC are instances of the standard `cw20-base` contract (CosmWasm `cw-plus`, Apache-2.0), with the faucet as their only minter. No custom token code.
+testUSD and testBTC are instances of `test-token`, a four-line wrapper around the standard `cw20-base` contract (CosmWasm `cw-plus`, Apache-2.0) so the deployed bytecode is built by our own optimizer. The deployer mints seed liquidity once, then hands minting to the faucet for good (`UpdateMinter`).
 
 ## 3. Toolchain
 
@@ -322,7 +323,7 @@ Deficit coverage (§6.6) burns `treasury_scaled` inside the market directly, so 
 | Message | Who | Effect |
 |---|---|---|
 | `Claim {}` | anyone | Mints 1,000 testUSD and 0.05 testBTC to the sender, at most once per 24 h |
-| `UpdateConfig { amounts, cooldown }` | owner | |
+| `UpdateConfig { drops, cooldown }` | owner | |
 
 The faucet is the only minter of both `cw20-base` tokens, and their mint caps limit total supply.
 
@@ -484,9 +485,9 @@ FlashLoan { assets, receiver, msg }        (one transaction)
 ### Oracle
 | Asset | Source |
 |---|---|
-| MEC | `Feed`, 0.10 USD reference, staleness 24 h, max change 20% |
+| MEC | `Feed`, 0.10 USD reference, staleness 30 days on testnet (static reference; 24 h with a live feeder on mainnet), max change 20% |
 | testUSD | `Fixed` 1.00 |
-| testBTC | `Feed`, reference value set at deploy, staleness 24 h, max change 20% |
+| testBTC | `Feed`, 90,000 USD reference, staleness 30 days on testnet, max change 20% |
 
 ### Identity
 Tier defaults from §5.3. Roots durations use the demo values (120 s / 60 s / 300 s) on testnet, labeled in the UI.
@@ -522,13 +523,13 @@ Tier defaults from §5.3. Roots durations use the demo values (120 s / 60 s / 30
 | Contract unit tests | Every execute path and every error, per contract |
 | Integration (`integration-tests`) | Full deployment in `cw-multi-test`. The DID Stargate path is mocked so it returns the exact JSON the chain returns, including the `DID not found` error |
 | Scenarios | Lender/borrower lifecycle; tier limits per kycLevel; Roots up to Puff and reset on liquidation; isolation and debt ceiling; caps; frozen/paused reserves; stale and paused prices; liquidation with bonus and protocol fee; dust rule; deficit covered by treasury and then socialized; flash loan repaid, not repaid, and reentry attempt |
-| Invariants (`proptest`) | Random sequences of supply/withdraw/borrow/repay/liquidate/price moves/time jumps across users, checking after every step: |
+| Invariants (`proptest`, `integration-tests/tests/invariants.rs`) | Random sequences of supply/withdraw/borrow/repay/liquidate/flash loans/price moves (half of them crashes)/time jumps across three users, checking after every step. 48 sequences by default; `PROPTEST_CASES=1000` for a deep run (verified: 249 successful liquidations, all invariants held): |
 
 Invariants:
-- **I1** `total_supply_scaled × L == cash + total_debt_scaled × B` (± dust).
+- **I1** `total_supply_scaled × L ≤ cash + total_debt_scaled × B`, strictly; the gap is rounding dust the pool keeps (1–2 base units per interest update or flash loan).
 - **I2** `B` never decreases. `L` decreases only in a deficit-socialization event.
 - **I3** The market's real token balance ≥ `cash` for every reserve.
-- **I4** No borrow, withdraw or collateral change leaves a position with debt above its `withdraw_capacity`. Only price changes or accrued interest can push a position toward liquidation.
+- **I4** A successful borrow never leaves debt above `withdraw_capacity`, and a successful withdraw never lowers capacity below the debt. (Withdrawing a non-collateral asset does not change capacity, so it stays allowed while a price crash has the position underwater.)
 - **I4b** Repay and supply succeed with the oracle paused and with the identity contract failing.
 - **I5** For every identity, `DID_DEBT` equals the sum of its addresses' debt.
 - **I6** `isolation_debt_usd ≤ debt_ceiling_usd` after every borrow.

@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 2966a49c50ec909d65abb52a2be3599cfc4d531923631f1300ba5959a7f0fd3b # shrinks to actions = [Flash(979000000), Advance(883436), Flash(2227000000), Flash(3496000000), Advance(2523691), Repay(1, 131000000), Advance(293499), SupplyUsd(0, 376000000), Flash(1768000000), Advance(41293)]
+cc 959ff7ad5bbf0c309c211c06eb1c530832406f44db17f2dacd7c41dd050136c6 # shrinks to actions = [SupplyUsd(1, 335000000), MecPrice(5), WithdrawUsd(1, None)]

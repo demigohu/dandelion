@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "deploy": "node deploy.ts",
-    "check:identity": "node check-identity.ts"
+    "check:identity": "node check-identity.ts",
+    "feed": "node feed-prices.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.32.4",

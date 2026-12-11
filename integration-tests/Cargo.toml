@@ -15,7 +15,11 @@ cw20-base.workspace = true
 dandelion-math.workspace = true
 dandelion-types.workspace = true
 address-provider = { path = "../contracts/address-provider", features = ["library"] }
+faucet = { path = "../contracts/faucet", features = ["library"] }
+flash-loan-example = { path = "../contracts/flash-loan-example", features = ["library"] }
 identity = { path = "../contracts/identity", features = ["library"] }
 market = { path = "../contracts/market", features = ["library"] }
-flash-loan-example = { path = "../contracts/flash-loan-example", features = ["library"] }
 oracle = { path = "../contracts/oracle", features = ["library"] }
+
+[dev-dependencies]
+proptest = "1"

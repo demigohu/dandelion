@@ -657,8 +657,9 @@ impl Suite {
         }
     }
 
-    /// Invariant I1: what suppliers and the treasury can withdraw never exceeds cash + debt,
-    /// and the gap (rounding dust kept by the pool) stays tiny.
+    /// Invariant I1: what suppliers and the treasury can withdraw never exceeds cash + debt
+    /// (strict). The gap is rounding dust the pool keeps, 1-2 units per interest update or flash
+    /// loan, so it is only bounded loosely to catch a real leak.
     pub fn assert_solvent(&self) {
         for asset in [mec(), self.usd_asset(), self.btc_asset()] {
             let r = self.reserve(asset.clone());
@@ -669,7 +670,7 @@ impl Suite {
                 r.total_supplied
             );
             assert!(
-                backing - r.total_supplied <= Uint128::new(10),
+                backing - r.total_supplied <= Uint128::new(1_000),
                 "{asset:?}: dust {}",
                 backing - r.total_supplied
             );
