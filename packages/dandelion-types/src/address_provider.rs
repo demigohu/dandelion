@@ -1,5 +1,31 @@
 use cosmwasm_schema::{cw_serde, QueryResponses};
-use cosmwasm_std::Addr;
+use cosmwasm_std::{Addr, QuerierWrapper, StdResult};
+
+pub fn query_owner(querier: &QuerierWrapper, provider: &Addr) -> StdResult<Addr> {
+    let config: ConfigResponse = querier.query_wasm_smart(provider, &QueryMsg::Config {})?;
+    Ok(config.owner)
+}
+
+pub fn query_address(
+    querier: &QuerierWrapper,
+    provider: &Addr,
+    key: AddressKey,
+) -> StdResult<Addr> {
+    querier.query_wasm_smart(provider, &QueryMsg::Address { key })
+}
+
+pub fn query_has_role(
+    querier: &QuerierWrapper,
+    provider: &Addr,
+    role: Role,
+    address: &Addr,
+) -> StdResult<bool> {
+    let msg = QueryMsg::HasRole {
+        role,
+        address: address.to_string(),
+    };
+    querier.query_wasm_smart(provider, &msg)
+}
 
 /// Contracts and accounts the protocol resolves through the address provider.
 #[cw_serde]

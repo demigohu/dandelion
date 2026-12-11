@@ -14,6 +14,7 @@ cw-storage-plus = "1.2"
 cw2 = "1.1"
 thiserror = "1"
 dandelion-types = { path = "packages/dandelion-types" }
+dandelion-testing = { path = "packages/dandelion-testing" }
 
 [profile.release]
 opt-level = 3

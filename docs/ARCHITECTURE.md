@@ -147,11 +147,11 @@ pub struct AssetPrice { source: PriceSource, paused: bool }
 | `SetPrice { asset, price }` | feeder | Rejected if the change exceeds `max_change` |
 | `ForcePrice { asset, price }` | risk admin | Bypasses `max_change`, for real large moves. Emits an event |
 | `SetSource { asset, source }` | risk admin | |
-| `Pause { asset }` | emergency admin | |
+| `Pause { asset }` | emergency admin | Feeders can still update a paused price |
 | `Unpause { asset }` | risk admin | |
 | `SetFeeders { add, remove }` | owner | |
 
-**Query:** `Price { asset }`, `Prices { assets }` → `{ price, updated_at }` per asset, or `PriceUnavailable { reason: Stale | Paused | Missing }`. The market makes one `Prices` call per action.
+**Query:** `Price { asset }`, `Prices { assets }` → `{ asset, price, updated_at }` per asset, or a `PriceUnavailable` error naming the asset and the reason (no price source, stale, paused). `Prices` fails if any one price is unavailable, so the market never acts on a partial set; it makes one `Prices` call per action. `Source { asset }` returns the raw source, update time and paused flag for dashboards.
 
 ### 5.3 identity
 
@@ -166,8 +166,8 @@ Turns an address into a tier, and keeps Roots per ME ID.
            "status":"DID_STATUS_ACTIVE","regionId":"me_earth",
            "kycLevel":"KYC_LEVEL_TWO","sub_account":""}}
   ```
-  The parser accepts each enum as its string name or its number.
-- An address with no ME ID makes the query **fail** with `DID not found` (did module error 111). The contract treats that error as "no ME ID". **Any other error becomes `IdentityUnavailable`**, and the market refuses to borrow.
+  Enums arrive as their names. A missing `status` or `kycLevel` means its zero value (INACTIVE, NONE), as in proto3. Any other value, or a body that does not parse, becomes `IdentityUnavailable`.
+- An address with no ME ID makes the query **fail**. wasmd redacts query errors, so the contract does not see "DID not found" but `codespace: did, code: 111` (`ErrDidNotFound`). Only that exact error means "no ME ID". **Any other error becomes `IdentityUnavailable`**, and the market refuses to borrow.
 - The decoder is isolated in `identity/src/me_did.rs`. The first testnet deployment checks it against all three test accounts and one address without an ME ID.
 
 **Config (risk admin)**
@@ -182,7 +182,6 @@ pub struct RootsParams {
     max_score: u8,                // 5
     min_cycle_duration: u64,      // 7 days  (testnet demo: 120 s)
     min_cycle_value_usd: Decimal256, // 20
-    point_cooldown: u64,          // 7 days  (testnet demo: 60 s)
     liquidation_lockout: u64,     // 30 days (testnet demo: 300 s)
 }
 ```
@@ -196,7 +195,6 @@ ROOTS: Map<&str /*did*/, RootsState>
 pub struct RootsState {
     score: u8,
     ever_liquidated: bool,
-    last_point_at: Option<u64>,
     lockout_until: u64,
     cycle: Option<Cycle>,         // { opened_at, peak_debt_usd }
 }
@@ -206,13 +204,13 @@ pub struct RootsState {
 | Message | Who | Effect |
 |---|---|---|
 | `OnBorrow { did, debt_usd }` | market only | No cycle → open one at `now`. Cycle open → raise the peak to `debt_usd`. Sent only from borrow, where prices are already known |
-| `OnDebtClosed { did }` | market only | The identity's debt reached 0. Close the cycle and award +1 if duration, peak value, cooldown and lockout rules all pass. Needs no price, so repay never depends on the oracle |
+| `OnDebtClosed { did }` | market only | The identity's debt reached 0. Close the cycle and award +1 if duration, peak value and lockout rules all pass. Needs no price, so repay never depends on the oracle |
 | `OnLiquidation { did }` | market only | `score = 0`, `ever_liquidated = true`, `lockout_until = now + lockout`, close the cycle without a point |
 | `UpdateConfig { … }` | risk admin | Validated: multipliers in (0, 1], limits non-decreasing from Sprout to Puff |
 
 The market sends all three callbacks as sub-messages with `reply_on_error`. If identity fails, the market catches it, emits `identity_callback_failed`, and the user's action still succeeds. Roots may then miss one update; funds are never stuck.
 
-**Query:** `Profile { address }` → `{ did, status, kyc_level, tier, ltv_multiplier, debt_limit_usd, roots }`; `Roots { did }`; `Config {}`.
+**Query:** `Profile { address }` → `{ address, did, active, kyc_level, tier, ltv_multiplier, debt_limit_usd, roots }`; `Roots { did }`; `Config {}`.
 
 ### 5.4 market
 
@@ -499,7 +497,8 @@ Tier defaults from §5.3. Roots durations use the demo values (120 s / 60 s / 30
 
 | Component | Tech | Job |
 |---|---|---|
-| `apps/web` | Next.js, CosmJS, ME wallet extension, Keplr fallback | All screens in PRD §11. Reads via REST/RPC; history from tx events |
+| `apps/web` | Next.js, CosmJS, Meta Earth Wallet extension | All screens in PRD §11. Reads via REST/RPC; history from tx events. ME Pass accounts are Ethereum-style addresses signing with `ethsecp256k1`, so the wallet must produce Ethermint signatures |
+| Deployer / admin key | Cosmos-style account (`secp256k1`) | Signs deploys and admin txs from scripts with plain CosmJS. Needs MEC, not an ME ID |
 | `scripts/deploy` | TypeScript, CosmJS | Upload, instantiate, wire up the address provider, list reserves, set prices. Writes `deployments/testnet.json`, with tx hashes |
 | Oracle feeder | TypeScript, cron | Re-posts reference prices before they go stale |
 | Liquidator bot | TypeScript | Pages `Users`, reads `UserPosition`, liquidates anything with HF < 1 |
@@ -542,7 +541,7 @@ On testnet, the first deployment is checked by querying `identity.Profile` for t
 | T7 | Sybil borrowing with many wallets | Borrowing needs an ACTIVE ME ID; limits are per identity, not per address |
 | T8 | Identity module unavailable or returning junk | Only `DID not found` maps to Seed; every other error fails closed (no borrow) |
 | T9 | Fake Roots (calling `OnBorrow` / `OnDebtClosed` directly) | Identity accepts these only from the market address in the address provider |
-| T10 | Wash-farming Roots with tiny loans | Minimum cycle duration, minimum peak value, cooldown between points, lockout after liquidation |
+| T10 | Wash-farming Roots with tiny loans | Minimum cycle duration, minimum peak value, one point per cycle, lockout after liquidation |
 | T11 | Bad debt left for the last lenders | Deficit removed during liquidation: treasury first, then shared across lenders (§6.6) |
 | T12 | Liquidation griefing with dust positions | Dust rule forces full liquidation of near-empty positions |
 | T13 | Unbounded gas from loops | `max_reserves = 16`; loops only over the user's own reserves |

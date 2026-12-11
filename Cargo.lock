@@ -238,6 +238,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dandelion-testing"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-std",
+ "dandelion-types",
+]
+
+[[package]]
 name = "dandelion-types"
 version = "0.1.0"
 dependencies = [
@@ -415,6 +423,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "identity"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+ "cw-storage-plus",
+ "cw2",
+ "dandelion-testing",
+ "dandelion-types",
+ "thiserror",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -457,6 +478,19 @@ name = "opaque-debug"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
+
+[[package]]
+name = "oracle"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+ "cw-storage-plus",
+ "cw2",
+ "dandelion-testing",
+ "dandelion-types",
+ "thiserror",
+]
 
 [[package]]
 name = "pkcs8"

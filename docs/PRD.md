@@ -141,8 +141,9 @@ Roots is a score from 0 to 5, stored **per identity**.
 
 - **+1 Roots** when a loan cycle closes properly. A cycle closes when the identity's debt goes from above 0 back to 0, and:
   - the cycle lasted at least `min_cycle_duration` (default 7 days),
-  - the cycle's peak debt was at least `min_cycle_value` (default 20 USD),
-  - at least `point_cooldown` (default 7 days) has passed since the last point.
+  - the cycle's peak debt was at least `min_cycle_value` (default 20 USD).
+
+  Each cycle earns at most one point and lasts at least 7 days, so points can never come faster than one a week.
 - **Liquidation:** Roots resets to 0, the identity can never reach Puff, and it cannot earn Roots for `liquidation_lockout` (default 30 days).
 - These rules stop farming Roots by borrowing and repaying tiny amounts in a loop. With the defaults, reaching Puff takes at least about five weeks.
 - All durations are config. On testnet they can be shortened so the full journey can be tried in minutes, and the UI says so.
@@ -252,7 +253,7 @@ The last line is not claimed publicly until a Dandelion transaction shows the `f
 ## 11. UX requirements
 
 ### Screens
-1. **Connect**: ME wallet extension, with Keplr as fallback (coin type 118, so the address is the same).
+1. **Connect**: the Meta Earth Wallet extension. ME Pass accounts use Ethereum-style addresses (keccak of the key at `m/44'/118'/0'/0/0`) and sign with `ethsecp256k1`, so a fallback wallet must support that. Plain Keplr derives a different, Cosmos-style address with no ME ID. Keplr with `eth-address-gen` / `eth-key-sign` is to be tested.
 2. **Identity card**: tier badge, `Roots 3/5`, debt limit used and total, and what unlocks the next tier.
 3. **Markets**: per asset, supply APY, borrow APY, utilization, liquidity, and the user's LTV for their tier.
 4. **Supply / Withdraw** and **Borrow / Repay** dialogs, with a live preview of health factor and liquidation price.
@@ -305,7 +306,7 @@ The last line is not claimed publicly until a Dandelion transaction shows the `f
 | Little stablecoin liquidity on ME | Yield gives holders a reason to bring stablecoins in; MBC-bridged assets in Phase 3 |
 | No MBC channels to other Cosmos chains yet | v1 accepts `ibc/...` denoms already; channels are an ME network decision |
 | Smart-contract bugs | Modular contracts, invariant tests, threat model, external audit before mainnet |
-| Wallet extension compatibility | Keplr fallback with a custom chain config |
+| Wallet extension compatibility (ME Pass accounts sign with `ethsecp256k1`) | Meta Earth Wallet extension first; test Keplr with Ethermint key settings as a fallback |
 
 ### Answered by ME dev support (2026-12-10)
 - `/metaearth.did.Query/Did` is allowlisted in both the current mainnet code and the v2.0.20 testnet code.

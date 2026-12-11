@@ -1,0 +1,27 @@
+{
+  "chainId": "mechain_400-1",
+  "codes": {
+    "address_provider": {
+      "codeId": 118,
+      "checksum": "e3ba6a0e754ab5229086647c8d5fa464bdc5d4946518bd16f47cd400a559ccd4",
+      "txHash": "6D61964CD2E2390BED5328DA0627622D8503222A7F46DAC04C36679318070885"
+    },
+    "identity": {
+      "codeId": 119,
+      "checksum": "4d12fd2802dbdce18142b1ba8db33d571fc0445414cb77fe7b1ee0a112321cb4",
+      "txHash": "32033560E239D5E184526463DD3E5876C3CA25F5549D240586BDC95C8EEF9B41"
+    }
+  },
+  "contracts": {
+    "address_provider": {
+      "address": "me10r56qjttw0lx6kkxtjm90pcprscnm9794zlrdl8274s8rtr24yusk47ckq",
+      "codeId": 118,
+      "txHash": "B7CF08EA2008A04CEB648B4B91B080B43D86F835211DCDA4134184FC8008C59C"
+    },
+    "identity": {
+      "address": "me1jw6edk3qe0erjcqkeetgmaan6d6d02gmyr5l0nskzgeekntmmv6q92gskr",
+      "codeId": 119,
+      "txHash": "DECFF33B4D5A97A14B8CD5DBE9B065E83101E65D9D367C0ABA3D69A4646CC1A9"
+    }
+  }
+}
