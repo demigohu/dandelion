@@ -1,0 +1,6 @@
+# ME Hub runs wasmvm 1.4.1; newer compilers emit wasm features it rejects.
+[toolchain]
+channel = "1.80.0"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
+components = ["rustfmt", "clippy"]

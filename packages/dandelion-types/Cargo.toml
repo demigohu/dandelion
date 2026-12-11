@@ -1,0 +1,9 @@
+[package]
+name = "dandelion-types"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cosmwasm-schema.workspace = true
+cosmwasm-std.workspace = true

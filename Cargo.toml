@@ -1,0 +1,25 @@
+[workspace]
+members = ["packages/*", "contracts/*"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+
+[workspace.dependencies]
+cosmwasm-schema = "1.5"
+cosmwasm-std = { version = "1.5", features = ["stargate"] }
+cw-storage-plus = "1.2"
+cw2 = "1.1"
+thiserror = "1"
+dandelion-types = { path = "packages/dandelion-types" }
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+codegen-units = 1
+panic = "abort"
+incremental = false
+overflow-checks = true
