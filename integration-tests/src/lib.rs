@@ -120,6 +120,8 @@ pub struct Suite {
     pub market: Addr,
     pub usd: Addr,
     pub btc: Addr,
+    /// The reference flash-loan receiver.
+    pub receiver: Addr,
 }
 
 pub fn mec() -> AssetInfo {
@@ -259,6 +261,11 @@ impl Suite {
             )
             .with_reply(market::contract::reply),
         ));
+        let receiver_code = app.store_code(Box::new(ContractWrapper::new(
+            flash_loan_example::execute,
+            flash_loan_example::instantiate,
+            flash_loan_example::query,
+        )));
         let cw20_code = app.store_code(Box::new(ContractWrapper::new(
             cw20_base::contract::execute,
             cw20_base::contract::instantiate,
@@ -357,6 +364,19 @@ impl Suite {
             8,
             &[(LENDER, 10 * BTC), (BLOOM, BTC)],
         );
+        let receiver_msg = flash_loan_example::InstantiateMsg {
+            market: market.to_string(),
+        };
+        let receiver = app
+            .instantiate_contract(
+                receiver_code,
+                owner.clone(),
+                &receiver_msg,
+                &[],
+                "receiver",
+                None,
+            )
+            .unwrap();
 
         let mut suite = Suite {
             app,
@@ -366,6 +386,7 @@ impl Suite {
             market,
             usd,
             btc,
+            receiver,
         };
         let p = suite.provider.clone();
         for (key, address) in [
@@ -584,6 +605,34 @@ impl Suite {
             b.time = b.time.plus_seconds(seconds);
             b.height += seconds / 5;
         });
+    }
+
+    /// Risk admin moves a feed price by any amount (the demo's "MEC crashes" lever).
+    pub fn force_price(&mut self, asset: AssetInfo, price: &str) {
+        let o = self.oracle.clone();
+        let msg = or::ExecuteMsg::ForcePrice {
+            asset,
+            price: dec(price),
+        };
+        self.exec(OWNER, &o, &msg).unwrap();
+    }
+
+    /// Liquidates `user` by sending `amount` of an MRC-20 debt asset.
+    pub fn liquidate_token(
+        &mut self,
+        liquidator: &str,
+        token: &Addr,
+        amount: u128,
+        user: &str,
+        collateral_asset: AssetInfo,
+        receive_shares: bool,
+    ) -> AnyResult<AppResponse> {
+        let hook = ReceiveMsg::Liquidate {
+            user: user.to_string(),
+            collateral_asset,
+            receive_shares,
+        };
+        self.send_token(liquidator, token, amount, &hook)
     }
 
     /// Keeps the MEC feed fresh at its current price.

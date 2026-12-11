@@ -445,6 +445,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "flash-loan-example"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+ "cw-storage-plus",
+ "dandelion-types",
+]
+
+[[package]]
 name = "forward_ref"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -532,6 +542,7 @@ dependencies = [
  "cw20-base",
  "dandelion-math",
  "dandelion-types",
+ "flash-loan-example",
  "identity",
  "market",
  "oracle",

@@ -1,0 +1,18 @@
+[package]
+name = "flash-loan-example"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Lets other crates link this contract (e.g. in tests) without exporting its entry points.
+library = []
+
+[dependencies]
+cosmwasm-schema.workspace = true
+cosmwasm-std.workspace = true
+cw-storage-plus.workspace = true
+dandelion-types.workspace = true

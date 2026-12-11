@@ -32,7 +32,7 @@ pub fn load_position(
         .collect()
 }
 
-fn counts_as_collateral(reserve: &Reserve, entry: &UserReserve) -> bool {
+pub fn counts_as_collateral(reserve: &Reserve, entry: &UserReserve) -> bool {
     entry.collateral && !entry.supply_scaled.is_zero() && reserve.is_collateral_asset()
 }
 
@@ -72,6 +72,8 @@ pub struct Health {
     pub withdraw_capacity_usd: Decimal256,
     /// Debt of the user's ME ID across all its addresses.
     pub identity_debt_usd: Decimal256,
+    /// USD per whole token, by reserve key, for every asset valued above.
+    pub prices: HashMap<String, Decimal256>,
 }
 
 impl Health {
@@ -140,6 +142,7 @@ pub fn health(
         liquidation_usd: Decimal256::zero(),
         withdraw_capacity_usd: Decimal256::zero(),
         identity_debt_usd: Decimal256::zero(),
+        prices: HashMap::new(),
     };
     for (r, e) in position {
         let decimals = r.config.decimals;
@@ -163,6 +166,7 @@ pub fn health(
         let value = value_usd(r.debt_of(*scaled)?, price(r)?, r.config.decimals)?;
         h.identity_debt_usd = h.identity_debt_usd.checked_add(value)?;
     }
+    h.prices = prices;
     Ok(h)
 }
 

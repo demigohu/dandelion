@@ -17,4 +17,5 @@ dandelion-types.workspace = true
 address-provider = { path = "../contracts/address-provider", features = ["library"] }
 identity = { path = "../contracts/identity", features = ["library"] }
 market = { path = "../contracts/market", features = ["library"] }
+flash-loan-example = { path = "../contracts/flash-loan-example", features = ["library"] }
 oracle = { path = "../contracts/oracle", features = ["library"] }

@@ -1,6 +1,7 @@
 use cosmwasm_schema::cw_serde;
 use cosmwasm_std::{Addr, Empty, Order, StdResult, Storage, Uint128};
 use cw_storage_plus::{Item, Map};
+use dandelion_types::asset::AssetInfo;
 use dandelion_types::market::{MarketParams, ReserveConfig, ReserveState};
 
 use crate::error::ContractError;
@@ -30,6 +31,17 @@ pub const USERS: Map<&Addr, Empty> = Map::new("users");
 pub const ADDRESS_DID: Map<&Addr, String> = Map::new("address_did");
 /// Scaled debt per (ME ID, asset key), so limits apply per person.
 pub const DID_DEBT: Map<(&str, &str), Uint128> = Map::new("did_debt");
+
+#[cw_serde]
+pub struct LockedLoan {
+    pub asset: AssetInfo,
+    /// The market's real token balance before lending, to check repayment against.
+    pub balance_before: Uint128,
+    pub fee: Uint128,
+}
+
+/// Set only while a flash loan is out; every other execute message fails meanwhile.
+pub const FLASH_LOCK: Item<Vec<LockedLoan>> = Item::new("flash_lock");
 
 pub fn load_reserve(storage: &dyn Storage, key: &str) -> Result<Reserve, ContractError> {
     RESERVES

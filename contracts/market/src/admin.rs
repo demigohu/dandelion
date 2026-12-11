@@ -13,7 +13,6 @@ use dandelion_types::market::{
 
 use crate::error::ContractError;
 use crate::state::{load_reserve, Reserve, ADDRESS_PROVIDER, PARAMS, RESERVES};
-use crate::user::transfer;
 
 fn ensure_owner(deps: Deps, sender: &Addr) -> Result<(), ContractError> {
     let provider = ADDRESS_PROVIDER.load(deps.storage)?;
@@ -126,6 +125,8 @@ pub fn init_reserve(
             cash: Uint128::zero(),
             treasury_scaled: Uint128::zero(),
             isolation_debt_usd: Decimal256::zero(),
+            total_deficit_covered: Uint128::zero(),
+            total_deficit_socialized: Uint128::zero(),
         },
     };
     reserve.update_rates()?;
@@ -229,7 +230,7 @@ pub fn treasury_withdraw(
     reserve.update_rates()?;
     RESERVES.save(deps.storage, &key, &reserve)?;
     Ok(Response::new()
-        .add_message(transfer(&reserve.config.asset, amount, &recipient)?)
+        .add_message(reserve.config.asset.transfer_msg(amount, &recipient)?)
         .add_attribute("action", "treasury_withdraw")
         .add_attribute("asset", key)
         .add_attribute("amount", amount))

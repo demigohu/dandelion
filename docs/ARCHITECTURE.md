@@ -328,7 +328,7 @@ The faucet is the only minter of both `cw20-base` tokens, and their mint caps li
 
 ### 5.7 flash-loan-example
 
-A minimal receiver that takes a flash loan, does nothing, and repays amount plus fee. It is used by tests and as copy-paste reference for integrators. It also has a "misbehave" mode that does not repay, to show the revert.
+A minimal receiver used by the tests and as a reference for integrators. The flash loan's `msg` picks its behavior: `Repay {}` returns every amount plus fee, `KeepFunds {}` keeps them (the whole transaction reverts), and `Reenter {}` calls the market mid-loan (refused by the lock).
 
 ## 6. Math (`dandelion-math`)
 
@@ -412,7 +412,7 @@ protocol_fee = bonus_part × liquidation_protocol_fee          → treasury_scal
 liquidator gets seize − protocol_fee                          (tokens, or shares if receive_shares)
 refund sent − repay
 ```
-- **Dust rule:** if the debt or collateral left in either reserve would be worth less than `min_leftover_usd` but more than 0, the liquidation is rejected, and the liquidator must take it all.
+- **Dust rule:** if debt *and* collateral both stay open after the liquidation, each must be worth at least `min_leftover_usd`; otherwise the liquidation is rejected and the liquidator must take more. If either side is fully closed there is nothing left to grief with, so the rule does not apply (an exhausted collateral with debt left goes to the deficit step).
 - **Deficit:** if the user has no collateral left in any reserve and still has debt, for each debt reserve:
   1. Remove the user's debt: `deficit = debt`, `total_debt_scaled −= user.debt_scaled`.
   2. **Treasury covers first:** `burn = min(treasury_scaled, deficit / L)`; `treasury_scaled −= burn`, `total_supply_scaled −= burn`.
@@ -434,7 +434,7 @@ CosmWasm runs messages in order and reverts the whole transaction if any one fai
 
 ```
 FlashLoan { assets, receiver, msg }        (one transaction)
- 1. FLASH_LOCK must be empty; every asset has flash_loan_enabled and amount ≤ cash.
+ 1. FLASH_LOCK must be empty; no attached funds; every asset is listed once, its reserve is Active, flash_loan_enabled is set, and amount ≤ cash. Fee = amount × flash_loan_fee, rounded up.
  2. Snapshot the market's real token balance of each asset; store it with the fees in FLASH_LOCK.
  3. Send each amount to `receiver`.
  4. Call receiver: ExecuteMsg::DandelionFlashLoan { assets, fees, msg }.

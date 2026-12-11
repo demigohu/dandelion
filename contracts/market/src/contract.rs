@@ -12,8 +12,10 @@ use dandelion_types::market::{
 
 use crate::admin;
 use crate::error::ContractError;
+use crate::flash_loan;
 use crate::health::{health, load_position, query_profile};
-use crate::state::{load_reserve, Reserve, ADDRESS_PROVIDER, PARAMS, RESERVES, USERS};
+use crate::liquidation;
+use crate::state::{load_reserve, Reserve, ADDRESS_PROVIDER, FLASH_LOCK, PARAMS, RESERVES, USERS};
 use crate::user::{self, REPLY_IDENTITY};
 
 const CONTRACT_NAME: &str = env!("CARGO_PKG_NAME");
@@ -58,7 +60,14 @@ pub fn execute(
     msg: ExecuteMsg,
 ) -> Result<Response, ContractError> {
     let sender = info.sender.clone();
-    let payable = matches!(msg, ExecuteMsg::Supply { .. } | ExecuteMsg::Repay { .. });
+    // While a flash loan is out, only its own settlement may run (threat T3).
+    if FLASH_LOCK.exists(deps.storage) && !matches!(msg, ExecuteMsg::FlashLoanFinalize {}) {
+        return Err(ContractError::FlashLoanInProgress {});
+    }
+    let payable = matches!(
+        msg,
+        ExecuteMsg::Supply { .. } | ExecuteMsg::Repay { .. } | ExecuteMsg::Liquidate { .. }
+    );
     if !payable && !info.funds.is_empty() {
         // Funds sent here would not be tracked in any reserve and would be lost.
         return Err(ContractError::InvalidFunds {
@@ -90,6 +99,24 @@ pub fn execute(
                     let on_behalf_of = addr_or(deps.as_ref(), on_behalf_of, &from)?;
                     user::repay(deps, env, key, msg.amount, from, on_behalf_of)
                 }
+                ReceiveMsg::Liquidate {
+                    user,
+                    collateral_asset,
+                    receive_shares,
+                } => {
+                    let user = deps.api.addr_validate(&user)?;
+                    let amount = msg.amount;
+                    liquidation::liquidate(
+                        deps,
+                        env,
+                        key,
+                        amount,
+                        from,
+                        user,
+                        collateral_asset,
+                        receive_shares,
+                    )
+                }
             }
         }
         ExecuteMsg::Withdraw {
@@ -111,6 +138,33 @@ pub fn execute(
         ExecuteMsg::SetCollateral { asset, enabled } => {
             user::set_collateral(deps, env, sender, asset, enabled)
         }
+        ExecuteMsg::Liquidate {
+            user,
+            collateral_asset,
+            receive_shares,
+        } => {
+            let (key, amount) = one_coin(&info)?;
+            let user = deps.api.addr_validate(&user)?;
+            liquidation::liquidate(
+                deps,
+                env,
+                key,
+                amount,
+                sender,
+                user,
+                collateral_asset,
+                receive_shares,
+            )
+        }
+        ExecuteMsg::FlashLoan {
+            loans,
+            receiver,
+            msg,
+        } => {
+            let receiver = deps.api.addr_validate(&receiver)?;
+            flash_loan::flash_loan(deps, env, loans, receiver, msg)
+        }
+        ExecuteMsg::FlashLoanFinalize {} => flash_loan::finalize(deps, env, sender),
         ExecuteMsg::InitReserve {
             asset,
             decimals,

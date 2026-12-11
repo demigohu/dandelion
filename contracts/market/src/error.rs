@@ -95,4 +95,19 @@ pub enum ContractError {
 
     #[error("debt ceiling of the isolated collateral reached")]
     DebtCeilingExceeded {},
+
+    #[error("position is healthy and cannot be liquidated")]
+    NotLiquidatable {},
+
+    #[error("this would leave a dust position; liquidate it fully")]
+    MustLiquidateFully {},
+
+    #[error("a flash loan is in progress")]
+    FlashLoanInProgress {},
+
+    #[error("flash loan of {asset} was not repaid with its fee")]
+    FlashLoanNotRepaid { asset: String },
+
+    #[error("invalid flash loan: {reason}")]
+    InvalidFlashLoan { reason: String },
 }

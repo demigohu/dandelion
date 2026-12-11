@@ -76,6 +76,10 @@ pub struct ReserveState {
     pub treasury_scaled: Uint128,
     /// Debt backed by this reserve while it is isolated collateral, at face value.
     pub isolation_debt_usd: Decimal256,
+    /// Lifetime bad debt paid by the treasury, in base units.
+    pub total_deficit_covered: Uint128,
+    /// Lifetime bad debt shared by lenders, in base units.
+    pub total_deficit_socialized: Uint128,
 }
 
 #[cw_serde]
@@ -109,6 +113,22 @@ pub enum ExecuteMsg {
         asset: AssetInfo,
         enabled: bool,
     },
+    /// Send the debt asset as funds; the unused part is refunded. `receive_shares` takes the
+    /// seized collateral as a supply position instead of tokens.
+    Liquidate {
+        user: String,
+        collateral_asset: AssetInfo,
+        receive_shares: bool,
+    },
+    /// Lends `loans` to `receiver`, calls it with `FlashLoanReceiverMsg`, and reverts unless
+    /// every amount plus fee is back by the end of the transaction.
+    FlashLoan {
+        loans: Vec<FlashLoanRequest>,
+        receiver: String,
+        msg: cosmwasm_std::Binary,
+    },
+    /// Internal step of a flash loan; only the market itself may call it.
+    FlashLoanFinalize {},
     /// MRC-20 path: the token contract calls this; `msg` is a `ReceiveMsg`.
     Receive(Cw20ReceiveMsg),
 
@@ -143,8 +163,40 @@ pub enum ExecuteMsg {
 /// Hook messages carried by an MRC-20 `Send`.
 #[cw_serde]
 pub enum ReceiveMsg {
-    Supply { on_behalf_of: Option<String> },
-    Repay { on_behalf_of: Option<String> },
+    Supply {
+        on_behalf_of: Option<String>,
+    },
+    Repay {
+        on_behalf_of: Option<String>,
+    },
+    Liquidate {
+        user: String,
+        collateral_asset: AssetInfo,
+        receive_shares: bool,
+    },
+}
+
+#[cw_serde]
+pub struct FlashLoanRequest {
+    pub asset: AssetInfo,
+    pub amount: Uint128,
+}
+
+#[cw_serde]
+pub struct FlashLoan {
+    pub asset: AssetInfo,
+    pub amount: Uint128,
+    pub fee: Uint128,
+}
+
+/// What the market calls on a flash-loan receiver. Repay with a plain bank send or MRC-20
+/// `Transfer` (not `Send`): every other market action is locked until the loan is settled.
+#[cw_serde]
+pub enum FlashLoanReceiverMsg {
+    DandelionFlashLoan {
+        loans: Vec<FlashLoan>,
+        msg: cosmwasm_std::Binary,
+    },
 }
 
 #[cw_serde]

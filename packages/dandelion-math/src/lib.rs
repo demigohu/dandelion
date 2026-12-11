@@ -141,6 +141,21 @@ pub fn value_usd(amount: Uint128, price: Decimal256, decimals: u8) -> StdResult<
     Ok(whole_tokens.checked_mul(price)?)
 }
 
+/// Base units of a token worth `value` USD, at `price` USD per whole token.
+pub fn amount_for_value(
+    value: Decimal256,
+    price: Decimal256,
+    decimals: u8,
+    rounding: Rounding,
+) -> StdResult<Uint128> {
+    let whole_tokens = div(value, price)?;
+    let scale = Uint256::from(10u8).checked_pow(decimals.into())?;
+    match rounding {
+        Rounding::Down => narrow(scale.checked_mul_floor(whole_tokens)),
+        Rounding::Up => narrow(scale.checked_mul_ceil(whole_tokens)),
+    }
+}
+
 fn div(a: Decimal256, b: Decimal256) -> StdResult<Decimal256> {
     a.checked_div(b)
         .map_err(|e| StdError::generic_err(e.to_string()))
@@ -356,6 +371,18 @@ mod tests {
             value_usd(Uint128::new(5), dec("90000"), 8).unwrap(),
             dec("0.0045")
         );
+    }
+
+    #[test]
+    fn value_converts_back_to_amount_in_the_requested_direction() {
+        // $3.30 of MEC at $0.033 = 100 MEC exactly.
+        let exact = amount_for_value(dec("3.3"), dec("0.033"), 8, Rounding::Down).unwrap();
+        assert_eq!(exact, Uint128::new(100 * 100_000_000));
+        // $1 of BTC at $90,000 is 1111.11… satoshi.
+        let down = amount_for_value(dec("1"), dec("90000"), 8, Rounding::Down).unwrap();
+        let up = amount_for_value(dec("1"), dec("90000"), 8, Rounding::Up).unwrap();
+        assert_eq!((down, up), (Uint128::new(1_111), Uint128::new(1_112)));
+        assert!(amount_for_value(dec("1"), dec("0"), 8, Rounding::Down).is_err());
     }
 
     #[test]

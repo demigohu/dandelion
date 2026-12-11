@@ -1,10 +1,8 @@
 //! Supply, withdraw, borrow, repay and collateral switches (ARCHITECTURE §6.5, §6.5b, §6.7).
 
 use cosmwasm_std::{
-    coins, to_json_binary, Addr, BankMsg, CosmosMsg, Deps, DepsMut, Env, Response, StdResult,
-    SubMsg, Uint128, WasmMsg,
+    to_json_binary, Addr, Deps, DepsMut, Env, Response, StdResult, SubMsg, Uint128, WasmMsg,
 };
-use cw20::Cw20ExecuteMsg;
 use dandelion_math::{to_scaled, Rounding};
 use dandelion_types::address_provider::{query_address, AddressKey};
 use dandelion_types::asset::AssetInfo;
@@ -24,26 +22,7 @@ use crate::state::{
 
 pub const REPLY_IDENTITY: u64 = 1;
 
-pub fn transfer(asset: &AssetInfo, amount: Uint128, to: &Addr) -> StdResult<CosmosMsg> {
-    Ok(match asset {
-        AssetInfo::Native { denom } => BankMsg::Send {
-            to_address: to.to_string(),
-            amount: coins(amount.u128(), denom),
-        }
-        .into(),
-        AssetInfo::Cw20 { contract_addr } => WasmMsg::Execute {
-            contract_addr: contract_addr.to_string(),
-            msg: to_json_binary(&Cw20ExecuteMsg::Transfer {
-                recipient: to.to_string(),
-                amount,
-            })?,
-            funds: vec![],
-        }
-        .into(),
-    })
-}
-
-fn ensure_status(reserve: &Reserve, allow_frozen: bool) -> Result<(), ContractError> {
+pub fn ensure_status(reserve: &Reserve, allow_frozen: bool) -> Result<(), ContractError> {
     match reserve.config.status {
         ReserveStatus::Active => Ok(()),
         ReserveStatus::Frozen if allow_frozen => Ok(()),
@@ -58,7 +37,7 @@ fn ensure_status(reserve: &Reserve, allow_frozen: bool) -> Result<(), ContractEr
 
 /// A Roots update for the identity contract. Sent with reply_on_error so an identity failure can
 /// never block the user's action; `None` if identity is not even registered.
-fn identity_callback(deps: Deps, msg: &IdentityMsg) -> StdResult<Option<SubMsg>> {
+pub fn identity_callback(deps: Deps, msg: &IdentityMsg) -> StdResult<Option<SubMsg>> {
     let provider = ADDRESS_PROVIDER.load(deps.storage)?;
     let Ok(identity) = query_address(&deps.querier, &provider, AddressKey::Identity) else {
         return Ok(None);
@@ -165,7 +144,7 @@ pub fn withdraw(
     }
 
     Ok(Response::new()
-        .add_message(transfer(&asset, amount, &recipient)?)
+        .add_message(asset.transfer_msg(amount, &recipient)?)
         .add_attribute("action", "withdraw")
         .add_attribute("user", user)
         .add_attribute("asset", key)
@@ -250,7 +229,7 @@ pub fn borrow(
         debt_usd: h.identity_debt_usd,
     };
     Ok(Response::new()
-        .add_message(transfer(&asset, amount, &recipient)?)
+        .add_message(asset.transfer_msg(amount, &recipient)?)
         .add_submessages(identity_callback(deps.as_ref(), &callback)?)
         .add_attribute("action", "borrow")
         .add_attribute("user", user)
@@ -316,7 +295,7 @@ pub fn repay(
         .add_attribute("amount", paid)
         .add_attributes(reserve.attributes());
     if !refund.is_zero() {
-        response = response.add_message(transfer(&reserve.config.asset, refund, &payer)?);
+        response = response.add_message(reserve.config.asset.transfer_msg(refund, &payer)?);
     }
     if !did_has_debt(deps.storage, &did) {
         let callback = IdentityMsg::OnDebtClosed { did };

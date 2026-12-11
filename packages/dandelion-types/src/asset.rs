@@ -1,5 +1,8 @@
 use cosmwasm_schema::cw_serde;
-use cosmwasm_std::{Addr, Api, StdError, StdResult};
+use cosmwasm_std::{
+    coins, to_json_binary, Addr, Api, BankMsg, CosmosMsg, StdError, StdResult, Uint128, WasmMsg,
+};
+use cw20::Cw20ExecuteMsg;
 
 #[cw_serde]
 #[derive(Eq)]
@@ -30,5 +33,25 @@ impl AssetInfo {
                 contract_addr: api.addr_validate(contract_addr.as_str())?,
             }),
         }
+    }
+
+    /// Message sending `amount` of this asset to `to`: a bank send, or an MRC-20 `Transfer`.
+    pub fn transfer_msg(&self, amount: Uint128, to: &Addr) -> StdResult<CosmosMsg> {
+        Ok(match self {
+            AssetInfo::Native { denom } => BankMsg::Send {
+                to_address: to.to_string(),
+                amount: coins(amount.u128(), denom),
+            }
+            .into(),
+            AssetInfo::Cw20 { contract_addr } => WasmMsg::Execute {
+                contract_addr: contract_addr.to_string(),
+                msg: to_json_binary(&Cw20ExecuteMsg::Transfer {
+                    recipient: to.to_string(),
+                    amount,
+                })?,
+                funds: vec![],
+            }
+            .into(),
+        })
     }
 }
