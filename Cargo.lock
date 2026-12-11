@@ -230,6 +230,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dandelion-math"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+]
+
+[[package]]
 name = "dandelion-types"
 version = "0.1.0"
 dependencies = [

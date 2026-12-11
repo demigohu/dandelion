@@ -1,0 +1,9 @@
+[package]
+name = "dandelion-math"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cosmwasm-schema.workspace = true
+cosmwasm-std.workspace = true

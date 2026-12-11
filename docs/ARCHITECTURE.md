@@ -100,7 +100,7 @@ pub enum ReserveStatus {
 }
 ```
 
-Numbers: token amounts are `Uint128` in base units. Prices, rates, indexes and USD values are `Decimal256` (18 decimal places). Time is block time in seconds.
+Numbers: token amounts are `Uint128` in base units. Every fraction (prices, rates, indexes, USD values, LTVs, fees) is `Decimal256` (18 decimal places), so the code never converts between two decimal types. Time is block time in seconds.
 
 ## 5. Contracts
 
@@ -134,7 +134,7 @@ pub enum PriceSource {
         price: Decimal256,
         updated_at: u64,
         max_staleness: u64,                      // seconds
-        max_change: Decimal,                     // per update, e.g. 0.20
+        max_change: Decimal256,                     // per update, e.g. 0.20
     },
     // Twap { pool: Addr, window: u64 }          // Phase 3, once MEC has a pool
 }
@@ -172,7 +172,7 @@ Turns an address into a tier, and keeps Roots per ME ID.
 
 **Config (risk admin)**
 ```rust
-pub struct TierParams { ltv_multiplier: Decimal, debt_limit_usd: Decimal256 }
+pub struct TierParams { ltv_multiplier: Decimal256, debt_limit_usd: Decimal256 }
 pub struct Config {
     tiers: { sprout, bloom, puff: TierParams },   // Seed never borrows
     level_map: [Tier; 6],                         // kycLevel 0..=5 → tier; default [Seed, Sprout, Bloom, Bloom, Bloom, Bloom]
@@ -222,11 +222,11 @@ The core. Holds every reserve and position.
 ```rust
 pub struct Config {
     address_provider: Addr,
-    flash_loan_fee: Decimal,            // 0.0009
-    flash_loan_protocol_share: Decimal, // 0.30
-    liquidation_protocol_fee: Decimal,  // 0.10 of the bonus
-    close_factor: Decimal,              // 0.50
-    full_close_hf: Decimal,             // 0.95
+    flash_loan_fee: Decimal256,            // 0.0009
+    flash_loan_protocol_share: Decimal256, // 0.30
+    liquidation_protocol_fee: Decimal256,  // 0.10 of the bonus
+    close_factor: Decimal256,              // 0.50
+    full_close_hf: Decimal256,             // 0.95
     min_leftover_usd: Decimal256,       // dust threshold, e.g. 1 USD on testnet
     max_reserves: u8,                   // 16
 }
@@ -240,10 +240,10 @@ pub struct ReserveConfig {
     status: ReserveStatus,
     borrow_enabled: bool,
     flash_loan_enabled: bool,
-    max_ltv: Decimal,                 // Puff LTV; 0 = not collateral
-    liquidation_threshold: Decimal,
-    liquidation_bonus: Decimal,
-    reserve_factor: Decimal,
+    max_ltv: Decimal256,                 // Puff LTV; 0 = not collateral
+    liquidation_threshold: Decimal256,
+    liquidation_bonus: Decimal256,
+    reserve_factor: Decimal256,
     supply_cap: Option<Uint128>,      // base units
     borrow_cap: Option<Uint128>,
     debt_ceiling_usd: Option<Decimal256>, // Some ⇒ isolated collateral
