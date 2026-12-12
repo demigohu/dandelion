@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActionDialog } from "@/components/app/ActionDialog";
+import { DataToggle } from "@/components/app/DataToggle";
 import { Faucet } from "@/components/app/Faucet";
 import { Header } from "@/components/app/Header";
 import { IdentityCard } from "@/components/app/IdentityCard";
@@ -25,18 +26,19 @@ export default function AppPage() {
           <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-6">
             <PositionSummary />
             <Positions />
-            <Markets />
+            <Faucet />
           </div>
           <aside className="grid content-start gap-6">
             <IdentityCard />
-            <Faucet />
           </aside>
         </div>
+        <Markets />
         <Liquidations />
         <ProtocolStats />
       </main>
       <ActionDialog />
       <TxStatus />
+      <DataToggle />
     </AppProvider>
   );
 }

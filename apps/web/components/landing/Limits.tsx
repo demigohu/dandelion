@@ -18,32 +18,32 @@ export function Limits() {
 
   const rows = TIERS.filter((t) => t.id !== "seed").map((t) => {
     const byLtv = value * asset.maxLtv * t.multiplier;
-    return { ...t, byLtv, borrow: Math.min(byLtv, t.debtLimit), boundByLimit: t.debtLimit < byLtv };
+    return { ...t, byLtv, borrow: Math.min(byLtv, t.debtLimit), byLimit: t.debtLimit < byLtv };
   });
   const scale = Math.max(...rows.map((r) => r.byLtv), 1);
 
   return (
-    <section id="limits" className="scroll-mt-16 bg-night-2 py-24 md:py-36">
-      <div className="mx-auto grid max-w-[1400px] gap-14 px-4 md:grid-cols-[1fr_1.25fr] md:gap-20 md:px-10">
+    <section id="limits" className="scroll-mt-16 bg-night-2 py-24 md:py-32">
+      <div className="mx-auto grid max-w-[1400px] gap-12 px-4 md:grid-cols-[1fr_1.25fr] md:gap-20 md:px-10">
         <Reveal>
-          <h2 className="font-display text-4xl font-medium leading-[1.05] text-balance md:text-6xl">
-            Two limits. The smaller one wins.
+          <h2 className="font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] text-balance md:text-6xl">
+            Two limits. The smaller one wins
           </h2>
           <p className="mt-6 max-w-[46ch] leading-relaxed text-mist md:text-lg">
-            Your tier sets how much of your collateral&apos;s value you can borrow, and a fixed debt limit for your whole
-            identity, across every wallet.
+            Your tier sets the share of your collateral you can borrow against. It also caps the total debt of your ME ID,
+            whichever wallets it uses.
           </p>
-          <dl className="mt-10 grid gap-5 text-sm">
+          <dl className="mt-10 grid gap-4 text-sm">
             {TIERS.map((t) => (
-              <div key={t.id} className="grid grid-cols-[6rem_1fr] gap-4">
-                <dt className="font-display text-xl font-semibold">{t.name}</dt>
-                <dd className="pt-1 text-mist">{t.needs}</dd>
+              <div key={t.id} className="grid grid-cols-[6rem_1fr] items-baseline gap-4">
+                <dt className="font-display text-xl font-medium">{t.name}</dt>
+                <dd className="text-mist">{t.needs}</dd>
               </div>
             ))}
           </dl>
         </Reveal>
 
-        <Reveal delay={0.1} className="rounded-2xl border border-hair bg-meadow/40 p-5 md:p-8">
+        <Reveal delay={0.05} className="rounded-2xl border border-hair bg-meadow p-6 md:p-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <fieldset>
               <legend className="mb-2 text-sm text-mist">Collateral</legend>
@@ -54,14 +54,14 @@ export function Limits() {
                     type="button"
                     aria-pressed={asset === c}
                     onClick={() => setAsset(c)}
-                    className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${asset === c ? "border-pollen bg-pollen/15 text-pollen" : "border-hair text-mist hover:text-seed"}`}
+                    className={`btn btn-sm border ${asset === c ? "border-seed/40 bg-seed/10 text-seed" : "border-hair text-mist hover:text-seed"}`}
                   >
                     {c.symbol}
                   </button>
                 ))}
               </div>
             </fieldset>
-            <label className="grid min-w-[14rem] flex-1 gap-2 text-sm text-mist">
+            <label className="grid min-w-56 flex-1 gap-2 text-sm text-mist">
               <span>
                 Worth <span className="font-mono text-seed tabular">{usd(value, 0)}</span>
               </span>
@@ -77,29 +77,29 @@ export function Limits() {
             </label>
           </div>
 
-          <ul className="mt-10 grid gap-7">
+          <ul className="mt-10 grid gap-6">
             {rows.map((r) => (
               <li key={r.id}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <span className="font-display text-xl font-semibold">{r.name}</span>
+                  <span className="font-display text-xl font-medium">{r.name}</span>
                   <span className="font-mono text-lg tabular">{usd(r.borrow, 0)}</span>
                 </div>
                 <motion.div
-                  className="mt-2 h-2 origin-left rounded-full bg-pollen"
+                  className={`mt-2 h-2 origin-left rounded-full ${r.id === "puff" ? "bg-pollen" : "bg-seed/35"}`}
                   animate={{ scaleX: r.borrow / scale }}
-                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 22 }}
+                  transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
                 />
                 <p className="mt-2 text-xs text-mist">
-                  {r.boundByLimit
-                    ? `Debt limit ${usd(r.debtLimit, 0)} is the smaller one`
-                    : `${Math.round(asset.maxLtv * r.multiplier * 100)}% of collateral is the smaller one`}
+                  {r.byLimit
+                    ? `Capped by the ${usd(r.debtLimit, 0)} debt limit`
+                    : `Capped at ${Math.round(asset.maxLtv * r.multiplier * 100)}% of the collateral`}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-8 border-t border-hair pt-5 text-sm text-mist">
-            Seed can still supply, earn interest, liquidate and use flash loans. Lending carries no credit risk, so it
-            needs no ME ID.
+          <p className="mt-8 border-t border-hair pt-6 text-sm leading-relaxed text-mist">
+            Without an ME ID you can still supply, earn interest, liquidate and take flash loans. None of those puts the
+            pool at risk.
           </p>
         </Reveal>
       </div>

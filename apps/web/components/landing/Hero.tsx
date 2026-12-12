@@ -44,33 +44,25 @@ export function Hero() {
       />
       <div className="pointer-events-none mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-between gap-10 px-4 pb-10 pt-28 md:justify-center md:px-10 md:pb-24">
         <div className="max-w-xl">
-          <h1 className="hero-rise font-display text-[2.6rem] font-medium leading-[1.04] tracking-[-0.01em] text-balance sm:text-6xl lg:text-7xl">
-            Borrow against MEC. Your <em className="whitespace-nowrap text-pollen">ME ID</em> sets the limit.
+          <h1 className="hero-rise font-display text-[2.5rem] font-medium leading-[1.04] tracking-[-0.02em] text-balance sm:text-6xl lg:text-7xl">
+            Borrow against MEC. Your <span className="whitespace-nowrap text-pollen">ME ID</span> sets the limit
           </h1>
-          <p className="hero-rise mt-6 max-w-[38ch] text-base leading-relaxed text-mist [animation-delay:120ms] md:text-lg">
-            A lending pool on ME Hub. Every borrow reads your ME ID on-chain, so limits follow the person, not the wallet.
+          <p className="hero-rise mt-6 max-w-[36ch] text-base leading-relaxed text-mist [animation-delay:60ms] md:text-lg">
+            A lending pool on ME Hub. Each loan checks your ME ID on chain, and one debt limit covers all your wallets.
           </p>
         </div>
-        <div className="hero-rise flex flex-col items-start gap-4 [animation-delay:240ms] md:mt-10">
+        <div className="hero-rise flex flex-col items-start gap-4 [animation-delay:120ms] md:mt-10">
           <div className="pointer-events-auto flex flex-wrap gap-3">
-            <Link
-              href="/app"
-              className="rounded-full bg-pollen px-6 py-3 text-sm font-semibold text-night transition-transform hover:-translate-y-px active:scale-[0.98]"
-            >
+            <Link href="/app" className="btn btn-primary">
               Open app
             </Link>
-            <button
-              type="button"
-              onClick={toggle}
-              disabled={!ready}
-              className="rounded-full border border-hair bg-night/50 px-6 py-3 text-sm font-medium backdrop-blur-md transition-colors hover:bg-seed/10 active:scale-[0.98] disabled:opacity-50"
-            >
+            <button type="button" onClick={toggle} disabled={!ready} className="btn btn-quiet">
               {liquidated ? "Regrow" : "See a liquidation"}
             </button>
           </div>
-          <p aria-live="polite" className="min-h-[3em] max-w-[44ch] text-sm leading-relaxed text-mist">
+          <p aria-live="polite" className="min-h-12 max-w-[44ch] text-sm leading-relaxed text-mist">
             {liquidated
-              ? "Health fell below 1.0. The collateral was sold to repay the debt, and Roots went back to 0."
+              ? "Health fell below 1.0. A liquidator repaid the debt and took the collateral plus a bonus. Roots went back to 0."
               : ""}
           </p>
         </div>

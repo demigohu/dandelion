@@ -17,6 +17,8 @@ export type Totals = {
   withdrawCapUsd: number;
   /** The isolated asset in use as collateral, if any. */
   isolated: Market | null;
+  /** Assets the user holds that have no oracle price right now; health is unknown while any exist. */
+  unpriced: Market[];
 };
 
 // Prices and interest move between this preview and the block; keep 0.5% of room.
@@ -24,8 +26,9 @@ const MARGIN = 0.995;
 
 const n = (s: string | null) => Number(s ?? 0);
 const units = (m: Market, a: bigint) => Number(a) / 10 ** m.asset.decimals;
-const usdOf = (m: Market, a: bigint) => units(m, a) * m.price;
-const toUnits = (m: Market, usd: number) => (usd <= 0 ? 0n : BigInt(Math.floor((usd / m.price) * 10 ** m.asset.decimals)));
+const usdOf = (m: Market, a: bigint) => units(m, a) * (m.price ?? 0);
+const toUnits = (m: Market, usd: number) =>
+  usd <= 0 || !m.price ? 0n : BigInt(Math.floor((usd / m.price) * 10 ** m.asset.decimals));
 const isIsolated = (m: Market) => m.reserve.config.params.debt_ceiling_usd !== null;
 // Markets are re-fetched every few seconds, so compare them by asset, never by object.
 const same = (a: Market, b: Market) => a.asset.key === b.asset.key;
@@ -45,7 +48,9 @@ export function holdings(markets: Market[], position: Position | null): Holding[
 export function totals(hs: Holding[], multiplier: number): Totals {
   let collateralUsd = 0, weighted = 0, debtUsd = 0, ltvUsd = 0;
   let isolated: Market | null = null;
+  const unpriced: Market[] = [];
   for (const h of hs) {
+    if (h.market.price === null && (h.supplied > 0n || h.borrowed > 0n)) unpriced.push(h.market);
     debtUsd += usdOf(h.market, h.borrowed);
     if (!counts(h)) continue;
     const v = usdOf(h.market, h.supplied);
@@ -62,6 +67,7 @@ export function totals(hs: Holding[], multiplier: number): Totals {
     borrowCapUsd: ltvUsd * multiplier,
     withdrawCapUsd: ltvUsd,
     isolated,
+    unpriced,
   };
 }
 
@@ -88,6 +94,9 @@ export function apply(hs: Holding[], action: Action, m: Market, amount: bigint):
     }
   });
 }
+
+const pricePaused = (ms: Market[], what: string) =>
+  `The oracle has no current price for ${ms.map((x) => x.asset.symbol).join(" and ")}. ${what} waits until it returns. Supply and repay still work.`;
 
 export type Limit = { max: bigint; why: string } | { blocked: string };
 
@@ -129,6 +138,8 @@ export function limit(
     const cash = BigInt(m.reserve.state.cash);
     if (cash === 0n) return { blocked: `All ${m.asset.symbol} in the pool is lent out. Try again after borrowers repay.` };
     const opts = [{ max: h.supplied, why: "what you supplied" }, { max: cash, why: "the cash in the pool" }];
+    if (t.unpriced.length && hs.some((x) => x.borrowed > 0n))
+      return { blocked: pricePaused(t.unpriced, "Withdrawing while you have debt") };
     if (counts(h) && t.debtUsd > 0) {
       const freeUsd = (t.withdrawCapUsd * MARGIN - t.debtUsd) / n(p.max_ltv);
       if (freeUsd <= 0) return { blocked: `Your debt needs all of this collateral. Repay some debt first.` };
@@ -144,6 +155,8 @@ export function limit(
   if (prof.tier === "seed") return { blocked: "Your ME ID has no KYC level yet. Complete KYC in ME Pass to borrow." };
   if (!p.borrow_enabled) return { blocked: `${m.asset.symbol} is collateral only. Supply it, then borrow testUSD against it.` };
   if (status !== "active") return { blocked: `${m.asset.symbol} is ${status}. Borrowing opens again when it is active.` };
+  const missing = m.price === null && !t.unpriced.includes(m) ? [...t.unpriced, m] : t.unpriced;
+  if (missing.length) return { blocked: pricePaused(missing, "Borrowing") };
   if (t.collateralUsd === 0) return { blocked: "Supply collateral first. Your borrow limit is 0." };
   if (t.isolated && !p.borrowable_in_isolation)
     return { blocked: `${t.isolated.asset.symbol} collateral can only back testUSD loans.` };

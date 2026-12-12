@@ -62,31 +62,35 @@ export function ActionDialog() {
     const hfRow = (label: string, a: number | null, b: number | null | undefined) => (
       <div className="flex justify-between gap-4">
         <dt className="text-mist">{label}</dt>
-        <dd className="font-mono tabular">
-          <span className={HEALTH[healthOf(a)].text}>{hfText(a)}</span>
-          {b !== undefined && (
-            <>
-              {" → "}
-              <span className={HEALTH[healthOf(b)].text}>{hfText(b)}</span>
-            </>
-          )}
-        </dd>
+        {now.unpriced.length > 0 ? (
+          <dd className="text-mist">Unknown while a price is missing</dd>
+        ) : (
+          <dd className="font-mono tabular">
+            <span className={HEALTH[healthOf(a)].text}>{hfText(a)}</span>
+            {b !== undefined && (
+              <>
+                {" → "}
+                <span className={HEALTH[healthOf(b)].text}>{hfText(b)}</span>
+              </>
+            )}
+          </dd>
+        )}
       </div>
     );
 
     return (
       <form onSubmit={submit} className="grid gap-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 className="font-display text-3xl font-medium">
+          <h2 className="font-display text-3xl font-medium tracking-[-0.01em]">
             {VERB[action]} {symbol}
           </h2>
-          <button type="button" onClick={close} className="rounded-full px-3 py-1 text-sm text-mist hover:text-seed">
+          <button type="button" onClick={close} className="btn btn-sm text-mist hover:text-seed">
             Close
           </button>
         </div>
 
         {"blocked" in lim ? (
-          <p role="alert" className="rounded-xl border border-caution/40 bg-caution/10 p-4 text-sm leading-relaxed">
+          <p role="alert" className="rounded-xl border border-caution/30 bg-meadow p-4 text-sm leading-relaxed">
             {lim.blocked}
           </p>
         ) : (
@@ -109,17 +113,17 @@ export function ActionDialog() {
               <button
                 type="button"
                 onClick={() => setInput(unitsToInput(lim.max, m.asset.decimals))}
-                className="rounded-full border border-hair px-3 py-1 text-xs hover:bg-seed/10"
+                className="rounded-lg border border-hair px-2.5 py-1 text-xs transition-colors hover:border-seed/20"
               >
                 Max
               </button>
             </div>
             <p id="amount-help" className={`text-sm ${tooMuch || invalid ? "text-danger" : "text-mist"}`}>
               {invalid
-                ? "Enter a number above 0."
+                ? "Enter a number above 0"
                 : tooMuch
-                  ? `At most ${formatUnits(lim.max, m.asset.decimals)} ${symbol}, set by ${lim.why}.`
-                  : `Up to ${formatUnits(lim.max, m.asset.decimals)} ${symbol}, set by ${lim.why}.`}
+                  ? `At most ${formatUnits(lim.max, m.asset.decimals)} ${symbol}, set by ${lim.why}`
+                  : `Up to ${formatUnits(lim.max, m.asset.decimals)} ${symbol}, set by ${lim.why}`}
             </p>
           </div>
         )}
@@ -136,8 +140,8 @@ export function ActionDialog() {
           {action === "supply" && h.supplied === 0n && next && (
             <p className="text-xs text-mist">
               {holdingOf(apply(holdings, action, m, 1n), m).collateral
-                ? `${symbol} will count as collateral.`
-                : `${symbol} will earn interest but will not count as collateral.`}
+                ? `${symbol} will count as collateral`
+                : `${symbol} will earn interest but will not count as collateral`}
             </p>
           )}
         </dl>
@@ -145,7 +149,7 @@ export function ActionDialog() {
         <button
           type="submit"
           disabled={busy || "blocked" in lim || !amount || tooMuch}
-          className="rounded-full bg-pollen px-6 py-3 text-sm font-semibold text-night transition-transform hover:-translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+          className="btn btn-primary"
         >
           {busy ? "Waiting for the wallet…" : VERB[action]}
         </button>
@@ -163,7 +167,7 @@ export function ActionDialog() {
       ref={ref}
       onClose={close}
       aria-label={dialog ? `${VERB[dialog.action]} ${dialog.market.asset.symbol}` : undefined}
-      className="m-auto w-[min(100vw-2rem,30rem)] rounded-2xl border border-hair bg-night-2 p-6 text-seed backdrop:bg-night/70 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(100vw-2rem,30rem)] rounded-2xl border border-hair bg-night-2 p-6 text-seed backdrop:bg-night/75"
     >
       {body}
     </dialog>

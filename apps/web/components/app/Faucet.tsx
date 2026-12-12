@@ -13,8 +13,8 @@ const wait = (s: number) => {
 };
 
 export function Faucet() {
-  const { address, run, tx } = useApp();
-  const next = usePoll(address, () => nextClaim(address!), 60_000);
+  const { address, run, tx, mode, fixture } = useApp();
+  const next = usePoll(address && `${address}:${mode ?? "chain"}`, async () => fixture?.nextClaim ?? nextClaim(address!), 60_000);
   const now = useNow();
   if (!address) return null;
 
@@ -27,18 +27,13 @@ export function Faucet() {
   };
 
   return (
-    <section className="rounded-2xl border border-hair p-6">
-      <h2 className="text-lg font-semibold">Test tokens</h2>
-      <p className="mt-2 text-sm leading-relaxed text-mist">
-        1,000 testUSD and 0.05 testBTC every 24 hours. Gas is paid in MEC from the ME Hub faucet.
-      </p>
-      <button
-        type="button"
-        onClick={claim}
-        disabled={left === null || left > 0 || busy}
-        className="mt-5 w-full rounded-full border border-pollen/60 px-5 py-2.5 text-sm font-medium text-pollen transition-colors hover:bg-pollen/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-hair disabled:text-mist"
-      >
-        {left === null ? "Checking…" : left > 0 ? `Next claim in ${wait(left)}` : "Claim"}
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-hair px-5 py-4">
+      <div className="min-w-0">
+        <h2 className="font-medium">Test tokens</h2>
+        <p className="mt-1 text-sm text-mist">1,000 testUSD and 0.05 testBTC every 24 hours. Gas MEC comes from the ME Hub faucet.</p>
+      </div>
+      <button type="button" onClick={claim} disabled={left === null || left > 0 || busy} className="btn btn-quiet">
+        {left === null ? "Checking" : left > 0 ? `Next claim in ${wait(left)}` : "Claim test tokens"}
       </button>
     </section>
   );

@@ -1,17 +1,27 @@
 import { ASSETS, assetOf, type Asset } from "./config";
-import { prices, reserves, type Reserve } from "./chain";
+import { price, reserves, type Reserve } from "./chain";
 
-export type Market = { asset: Asset; reserve: Reserve; price: number; priceUpdatedAt: number };
+/** `price` is null while the oracle has no usable price (stale or paused). */
+export type Market = { asset: Asset; reserve: Reserve; price: number | null; priceUpdatedAt: number | null };
 
 /** Every listed reserve with its asset metadata and USD price, in the order of ASSETS. */
 export async function loadMarkets(): Promise<Market[]> {
-  const [rs, ps] = await Promise.all([reserves(), prices()]);
-  return ASSETS.flatMap((asset) => {
+  const [rs, ps] = await Promise.all([reserves(), Promise.all(ASSETS.map((a) => price(a.info).catch(noPrice)))]);
+  return ASSETS.flatMap((asset, i): Market[] => {
     const reserve = rs.find((r) => assetOf(r.config.asset) === asset);
-    const p = ps.find((x) => assetOf(x.asset) === asset);
-    return reserve && p ? [{ asset, reserve, price: Number(p.price), priceUpdatedAt: p.updated_at }] : [];
+    if (!reserve) return [];
+    const p = ps[i];
+    return p ? [{ asset, reserve, price: Number(p.price), priceUpdatedAt: p.updated_at }] : [{ asset, reserve, price: null, priceUpdatedAt: null }];
   });
 }
 
-/** Base units → USD, for display and pre-checks only (the contract does exact math). */
-export const toUsd = (m: Market, amount: bigint | string) => (Number(BigInt(amount)) / 10 ** m.asset.decimals) * m.price;
+// The oracle answers "price unavailable for <asset>: stale|paused|…" when it has no usable price.
+// Anything else (a 5xx, a dropped connection) is rethrown, so the poll keeps the last good prices.
+function noPrice(e: Error): null {
+  if (/price unavailable/.test(e.message)) return null;
+  throw e;
+}
+
+/** Base units → USD, or null without a price. For display and pre-checks only. */
+export const toUsd = (m: Market, amount: bigint | string) =>
+  m.price === null ? null : (Number(BigInt(amount)) / 10 ** m.asset.decimals) * m.price;

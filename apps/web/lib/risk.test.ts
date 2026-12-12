@@ -78,3 +78,14 @@ test("a re-fetched market object still matches its holding", () => {
   const t = totals(apply(hs, "borrow", fresh, 10n * 10n ** 6n), 0.8);
   assert.ok(Math.abs(t.debtUsd - 10) < 1e-9);
 });
+
+test("a held asset without a price blocks borrowing and debt-backed withdrawals, not supply or repay", () => {
+  const paused = { ...mec, price: null };
+  let hs = apply(holdings([usd, paused, btc], null), "supply", paused, 1000n * 10n ** 8n);
+  hs = apply(hs, "borrow", usd, 10n * 10n ** 6n);
+  assert.deepEqual(totals(hs, 0.8).unpriced.map((m) => m.asset.key), ["MEC"]);
+  assert.match((limit("borrow", usd, hs, ctx) as { blocked: string }).blocked, /no current price for MEC/);
+  assert.ok("blocked" in limit("withdraw", paused, hs, ctx));
+  assert.ok("max" in limit("supply", usd, hs, ctx));
+  assert.ok("max" in limit("repay", usd, hs, ctx));
+});

@@ -24,23 +24,31 @@ async function loadUnhealthy(): Promise<Unhealthy[]> {
 }
 
 export function Liquidations() {
-  const { data, error } = usePoll("unhealthy", loadUnhealthy, 30_000);
+  const { mode, fixture } = useApp();
+  const { data, error } = usePoll(`unhealthy:${mode ?? "chain"}`, async () => fixture?.unhealthy ?? loadUnhealthy(), 30_000);
   const [target, setTarget] = useState<string | null>(null);
 
   return (
     <section>
-      <h2 className="font-display text-3xl font-medium">Liquidations</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-3xl font-medium tracking-[-0.01em]">Liquidations</h2>
+        {data && data.length > 0 && (
+          <span className="font-mono text-sm text-dim">
+            {data.length} {data.length === 1 ? "position" : "positions"} below 1.0
+          </span>
+        )}
+      </div>
       <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-mist">
-        Positions below health 1.0. Anyone can repay part of their debt and receive their collateral plus the asset&apos;s
-        bonus. No ME ID needed.
+        Anyone can repay part of a debt below health 1.0 and receive that much collateral plus the asset&apos;s bonus.
+        You need no ME ID for it.
       </p>
       <div className="mt-4 rounded-2xl border border-hair">
         {data === null ? (
-          <p className="p-5 text-sm text-mist">{error ? `Could not load positions (${error}). Retrying…` : "Checking positions…"}</p>
+          <p className="p-5 text-sm text-mist">{error ? `Positions did not load (${error}). Retrying` : "Checking positions"}</p>
         ) : data.length === 0 ? (
-          <p className="p-5 text-sm text-mist">Every position is healthy right now.</p>
+          <p className="p-5 text-sm text-mist">Every position is above health 1.0 right now</p>
         ) : (
-          <ul className="divide-y divide-hair/50">
+          <ul className="divide-y divide-hair">
             {data.map((u) => (
               <li key={u.address} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -56,7 +64,7 @@ export function Liquidations() {
                     type="button"
                     onClick={() => setTarget(target === u.address ? null : u.address)}
                     aria-expanded={target === u.address}
-                    className="rounded-full border border-danger/60 px-4 py-1.5 text-sm text-danger transition-colors hover:bg-danger/10 active:scale-[0.98]"
+                    className="btn btn-quiet btn-sm text-danger"
                   >
                     Liquidate
                   </button>
@@ -83,7 +91,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
   const debtMarket = markets?.find((m) => m.asset.key === debtKey);
   const collMarket = markets?.find((m) => m.asset.key === collKey);
   const debt = BigInt(debts.find((r) => assetOf(r.asset)?.key === debtKey)?.borrowed ?? 0);
-  if (!address) return <p className="mt-4 text-sm text-mist">Connect a wallet to liquidate.</p>;
+  if (!address) return <p className="mt-4 text-sm text-mist">Connect a wallet to liquidate</p>;
   if (!debtMarket || !collMarket || !params) return null;
 
   // Same rule as the market (§6.6): all of the debt below `full_close_hf` or when the position is
@@ -110,7 +118,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
 
   const select = "rounded-xl border border-hair bg-night px-3 py-2 text-sm";
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 rounded-xl border border-hair bg-night-2 p-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="mt-4 grid gap-4 rounded-xl border border-hair bg-meadow p-4 sm:grid-cols-2">
       <label className="grid gap-2 text-sm text-mist">
         Repay their
         <select value={debtKey} onChange={(e) => setDebtKey(e.target.value)} className={select}>
@@ -147,21 +155,21 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
           <button
             type="button"
             onClick={() => setInput(unitsToInput(maxRepay < wallet ? maxRepay : wallet, debtMarket.asset.decimals))}
-            className="rounded-full border border-hair px-3 py-1 text-xs hover:bg-seed/10"
+            className="rounded-lg border border-hair px-2.5 py-1 text-xs transition-colors hover:border-seed/20"
           >
             Max
           </button>
         </div>
         <p id="liq-help" className={`text-xs ${tooMuch ? "text-danger" : "text-mist"}`}>
           {tooMuch
-            ? `Your wallet holds ${formatUnits(wallet, debtMarket.asset.decimals)} ${debtMarket.asset.symbol}.`
-            : `You can repay up to ${formatUnits(maxRepay, debtMarket.asset.decimals)} ${debtMarket.asset.symbol} now.`}
+            ? `Your wallet holds ${formatUnits(wallet, debtMarket.asset.decimals)} ${debtMarket.asset.symbol}`
+            : `You can repay up to ${formatUnits(maxRepay, debtMarket.asset.decimals)} ${debtMarket.asset.symbol} now`}
         </p>
       </div>
       <button
         type="submit"
         disabled={busy || !amount || tooMuch}
-        className="rounded-full bg-danger px-6 py-2.5 text-sm font-semibold text-night active:scale-[0.98] disabled:opacity-40 sm:col-span-2"
+        className="btn bg-danger text-night sm:col-span-2"
       >
         Liquidate
       </button>

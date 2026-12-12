@@ -5,6 +5,8 @@ import { balance, position, type Position, type Profile } from "@/lib/chain";
 import { MEC_GAS_RESERVE } from "@/lib/config";
 import { loadMarkets, type Market } from "@/lib/market";
 import { holdings, totals, type Action, type Holding, type Totals } from "@/lib/risk";
+import { FIXTURE_ADDRESS, fixture, type DataMode, type Fixture } from "@/lib/fixtures";
+import { useDataMode } from "@/lib/useDataMode";
 import { usePoll } from "@/lib/usePoll";
 import { bridge, connect as connectWallet, disconnect as disconnectWallet, type Sent } from "@/lib/wallet";
 
@@ -13,6 +15,9 @@ export type Tx = { label: string; phase: "wallet" | "block" | "done" | "error"; 
 type Account = { position: Position; balances: Record<string, bigint> };
 
 type AppState = {
+  /** Dev-only fixture in use instead of chain data (break-ui toggle), or null. */
+  mode: DataMode | null;
+  fixture: Fixture | null;
   address: string | null;
   connect(): Promise<void>;
   disconnect(): void;
@@ -38,13 +43,18 @@ const Ctx = createContext<AppState | null>(null);
 export const useApp = () => useContext(Ctx)!;
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [address, setAddress] = useState<string | null>(null);
+  const [wallet, setAddress] = useState<string | null>(null);
+  const mode = useDataMode();
+  // The NODE_ENV check folds to false in production builds, so the fixtures are dropped from the bundle.
+  const fx = useMemo(() => (process.env.NODE_ENV !== "production" && mode ? fixture(mode) : null), [mode]);
+  const address = fx ? FIXTURE_ADDRESS : wallet;
   const [walletError, setWalletError] = useState<string | null>(null);
   const [tx, setTx] = useState<Tx | null>(null);
   const [dialog, setDialog] = useState<AppState["dialog"]>(null);
 
-  const markets = usePoll("markets", loadMarkets, 20_000);
-  const account = usePoll(address, async (): Promise<Account> => {
+  const markets = usePoll(`markets:${mode ?? "chain"}`, async () => fx?.markets ?? loadMarkets(), 20_000);
+  const account = usePoll(address && `${address}:${mode ?? "chain"}`, async (): Promise<Account> => {
+    if (fx) return { position: fx.position, balances: fx.balances };
     const [pos, ...bals] = await Promise.all([
       position(address!),
       ...(markets.data ?? []).map((m) => balance(address!, m.asset.info)),
@@ -62,7 +72,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Follow account switches inside the wallet.
   useEffect(() => {
     const w = bridge();
-    if (!w || !address) return;
+    if (!w || !wallet) return;
     const onChange = (payload: unknown) => {
       // shortcut: payload shape is undocumented; we accept a list of addresses, else ask to reconnect.
       const next = Array.isArray(payload) && typeof payload[0] === "string" ? payload[0] : null;
@@ -70,7 +80,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     w.on("accountsChanged", onChange);
     return () => w.off("accountsChanged", onChange);
-  }, [address]);
+  }, [wallet]);
 
   const connect = useCallback(async () => {
     setWalletError(null);
@@ -94,6 +104,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const run = useCallback<AppState["run"]>(
     async (label, send) => {
+      if (fx) {
+        setTx({ label, phase: "error", message: "Fixture data is on, so transactions are off. Remove ?data= from the URL." });
+        return false;
+      }
       setTx({ label, phase: "wallet" });
       try {
         const hash = await send((h) => setTx({ label, phase: "block", hash: h }));
@@ -106,13 +120,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reload();
       }
     },
-    [reload],
+    [reload, fx],
   );
 
   const value = useMemo<AppState>(() => {
     const hs = markets.data ? holdings(markets.data, account.data?.position ?? null) : [];
     const profile = account.data?.position.profile ?? null;
     return {
+      mode,
+      fixture: fx,
       address,
       connect,
       disconnect,
@@ -139,7 +155,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       close: () => setDialog(null),
       reload,
     };
-  }, [address, connect, disconnect, walletError, markets.data, markets.error, account.data, tx, run, dialog, reload]);
+  }, [mode, fx, address, connect, disconnect, walletError, markets.data, markets.error, account.data, tx, run, dialog, reload]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

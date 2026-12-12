@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
-/* Night Meadow: one dark theme for the whole site (the art direction the team chose).
-   Radius system: interactive controls are full pills, panels are 16px, inputs are 12px. */
+/* Night Meadow: one dark theme for the whole site.
+   Surfaces are near-neutral with a faint moss tint; the colour lives in the flower and in pollen,
+   the single accent. Radius rule: buttons are pills, cards 16px, inputs 12px, small chips 8px. */
 @theme {
-  --color-night: #06100b;
-  --color-night-2: #0a1711;
-  --color-meadow: #10241a;
-  --color-moss: #2c4a37;
+  --color-night: #070c0a;
+  --color-night-2: #0b110e;
+  --color-meadow: #131b17;
   --color-seed: #f1ecdf;
-  --color-mist: #a3b8ab;
+  --color-mist: #a3b3a9;
+  --color-dim: #7f8c84;
   --color-pollen: #e6bf55;
-  --color-hair: rgb(241 236 223 / 0.12);
+  --color-hair: rgb(241 236 223 / 0.09);
 
-  /* Semantic state, separate from the accent. */
+  /* Semantic state only, never decoration. */
   --color-good: #8fd1a8;
   --color-caution: #e3b35a;
   --color-danger: #e7745e;
@@ -20,6 +21,11 @@
   --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+
+  /* One easing curve and short durations everywhere. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 160ms;
 }
 
 html {
@@ -46,13 +52,53 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Buttons. Primary is the one pollen action per view; quiet is everything else. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition-property: color, background-color, border-color, opacity, transform;
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+@utility btn-primary {
+  background: var(--color-pollen);
+  color: var(--color-night);
+  &:hover:not(:disabled) {
+    background: #edcb6c;
+  }
+}
+@utility btn-quiet {
+  border: 1px solid var(--color-hair);
+  background: var(--color-meadow);
+  color: var(--color-seed);
+  &:hover:not(:disabled) {
+    border-color: rgb(241 236 223 / 0.18);
+  }
+}
+@utility btn-sm {
+  height: 2rem;
+  padding-inline: 0.875rem;
+}
+
 /* Hero copy rises in once on load. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 .hero-rise {
-  animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: rise 600ms var(--ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-rise { animation: none; }

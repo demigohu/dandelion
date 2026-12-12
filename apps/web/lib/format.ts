@@ -19,9 +19,16 @@ export function formatUnits(amount: bigint | string, decimals: number, maxFrac =
   return n.toLocaleString("en-US", { maximumFractionDigits: n !== 0 && n < 0.01 ? decimals : maxFrac });
 }
 
-/** USD with cents below 1,000 and whole dollars above, unless `frac` is given. */
-export function usd(n: number | string, frac?: number) {
+/**
+ * USD: whole dollars from 1,000, cents below, and up to 3 significant digits under 1 cent so
+ * a 0.0037 price never reads as $0.00. Null (no oracle price) reads as "No price".
+ */
+export function usd(n: number | string | null, frac?: number) {
+  if (n === null) return "No price";
   const x = Number(n);
+  if (frac === undefined && x !== 0 && Math.abs(x) < 0.01) {
+    return x.toLocaleString("en-US", { style: "currency", currency: "USD", maximumSignificantDigits: 3 });
+  }
   const f = frac ?? (Math.abs(x) >= 1000 ? 0 : 2);
   return x.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: f, maximumFractionDigits: f });
 }

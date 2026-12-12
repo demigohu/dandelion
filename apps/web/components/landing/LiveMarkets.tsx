@@ -10,22 +10,18 @@ export function LiveMarkets() {
   const { data, error } = usePoll("markets", loadMarkets, 30_000);
 
   return (
-    <section className="mx-auto max-w-[1400px] px-4 py-24 md:px-10 md:py-36">
+    <section className="mx-auto max-w-[1400px] px-4 py-24 md:px-10 md:py-32">
       <Reveal className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-pollen">Live on ME Hub testnet</p>
-          <h2 className="mt-4 font-display text-4xl font-medium leading-[1.05] md:text-6xl">The pools right now.</h2>
-        </div>
-        <Link
-          href="/app"
-          className="rounded-full bg-pollen px-6 py-3 text-sm font-semibold text-night transition-transform hover:-translate-y-px active:scale-[0.98]"
-        >
+        <h2 className="font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-6xl">
+          The pools on testnet right now
+        </h2>
+        <Link href="/app" className="btn btn-quiet">
           Open app
         </Link>
       </Reveal>
 
       <div className="mt-12 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left">
+        <table className="w-full min-w-[640px] whitespace-nowrap text-left">
           <thead className="text-sm text-mist">
             <tr className="border-b border-hair">
               <th className="py-4 font-normal">Asset</th>
@@ -59,7 +55,7 @@ export function LiveMarkets() {
                   <tr key={i} className="border-b border-hair/50 last:border-0">
                     {[0, 1, 2, 3, 4].map((j) => (
                       <td key={j} className="py-5">
-                        <span className="block h-4 w-20 animate-pulse rounded-full bg-seed/10" />
+                        <span className="block h-4 w-20 rounded-full bg-seed/5" />
                       </td>
                     ))}
                   </tr>
@@ -69,10 +65,10 @@ export function LiveMarkets() {
       </div>
       {error && !data && (
         <p role="status" className="mt-6 text-sm text-mist">
-          Could not reach ME Hub testnet right now ({error}). The numbers will appear when it answers.
+          ME Hub testnet is not answering right now ({error}). The numbers appear as soon as it does.
         </p>
       )}
-      <p className="mt-6 text-sm text-mist">MEC uses a fixed reference price until it trades on a market.</p>
+      <p className="mt-6 text-sm text-dim">MEC uses a fixed reference price until it trades on a market</p>
     </section>
   );
 }

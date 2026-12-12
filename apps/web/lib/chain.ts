@@ -1,4 +1,4 @@
-import { ASSETS, CONTRACTS, REST, type AssetInfo } from "./config";
+import { CONTRACTS, REST, type AssetInfo } from "./config";
 
 // Response shapes of the Dandelion contracts (packages/dandelion-types). Decimals and
 // Uint128 arrive as strings.
@@ -78,7 +78,8 @@ export async function query<T>(contract: string, msg: object): Promise<T> {
 
 export const reserves = () => query<Reserve[]>(CONTRACTS.market, { reserves: {} });
 export const position = (address: string) => query<Position>(CONTRACTS.market, { user_position: { address } });
-export const prices = () => query<Price[]>(CONTRACTS.oracle, { prices: { assets: ASSETS.map((a) => a.info) } });
+// One query per asset: the batch `prices` query fails whole when any single price is stale or paused.
+export const price = (asset: AssetInfo) => query<Price>(CONTRACTS.oracle, { price: { asset } });
 export type MarketParams = { close_factor: string; full_close_hf: string; min_leftover_usd: string };
 export const marketParams = async () =>
   (await query<{ params: MarketParams }>(CONTRACTS.market, { config: {} })).params;
