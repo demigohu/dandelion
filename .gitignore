@@ -8,3 +8,9 @@ node_modules/
 # misc
 .DS_Store
 .env*
+
+# Raw Meshy exports (too large for git); commit only the optimized copies in model/web/
+apps/web/public/model/*.glb
+
+# Browser-check artefacts from playwright-cli
+.playwright-cli/

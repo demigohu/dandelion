@@ -1,0 +1,145 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { balance, position, type Position, type Profile } from "@/lib/chain";
+import { MEC_GAS_RESERVE } from "@/lib/config";
+import { loadMarkets, type Market } from "@/lib/market";
+import { holdings, totals, type Action, type Holding, type Totals } from "@/lib/risk";
+import { usePoll } from "@/lib/usePoll";
+import { bridge, connect as connectWallet, disconnect as disconnectWallet, type Sent } from "@/lib/wallet";
+
+export type Tx = { label: string; phase: "wallet" | "block" | "done" | "error"; hash?: string; message?: string };
+
+type Account = { position: Position; balances: Record<string, bigint> };
+
+type AppState = {
+  address: string | null;
+  connect(): Promise<void>;
+  disconnect(): void;
+  walletError: string | null;
+  markets: Market[] | null;
+  marketsError: string | null;
+  account: Account | null;
+  holdings: Holding[];
+  profile: Profile | null;
+  totals: Totals | null;
+  /** Spendable wallet balance: MEC keeps a little back for gas. */
+  spendable(m: Market): bigint;
+  tx: Tx | null;
+  clearTx(): void;
+  run(label: string, send: (onSent: Sent) => Promise<string>): Promise<boolean>;
+  dialog: { action: Action; market: Market } | null;
+  open(action: Action, market: Market): void;
+  close(): void;
+  reload(): void;
+};
+
+const Ctx = createContext<AppState | null>(null);
+export const useApp = () => useContext(Ctx)!;
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [address, setAddress] = useState<string | null>(null);
+  const [walletError, setWalletError] = useState<string | null>(null);
+  const [tx, setTx] = useState<Tx | null>(null);
+  const [dialog, setDialog] = useState<AppState["dialog"]>(null);
+
+  const markets = usePoll("markets", loadMarkets, 20_000);
+  const account = usePoll(address, async (): Promise<Account> => {
+    const [pos, ...bals] = await Promise.all([
+      position(address!),
+      ...(markets.data ?? []).map((m) => balance(address!, m.asset.info)),
+    ]);
+    const balances = Object.fromEntries((markets.data ?? []).map((m, i) => [m.asset.key, bals[i]]));
+    return { position: pos, balances };
+  });
+  const reloadAccount = account.reload;
+  const marketsLoaded = markets.data !== null;
+  // Balances need the market list; fetch again once it arrives.
+  useEffect(() => {
+    if (marketsLoaded && address) reloadAccount();
+  }, [marketsLoaded, address, reloadAccount]);
+
+  // Follow account switches inside the wallet.
+  useEffect(() => {
+    const w = bridge();
+    if (!w || !address) return;
+    const onChange = (payload: unknown) => {
+      // shortcut: payload shape is undocumented; we accept a list of addresses, else ask to reconnect.
+      const next = Array.isArray(payload) && typeof payload[0] === "string" ? payload[0] : null;
+      setAddress(next);
+    };
+    w.on("accountsChanged", onChange);
+    return () => w.off("accountsChanged", onChange);
+  }, [address]);
+
+  const connect = useCallback(async () => {
+    setWalletError(null);
+    try {
+      setAddress(await connectWallet());
+    } catch (e) {
+      setWalletError((e as Error).message);
+    }
+  }, []);
+
+  const disconnect = useCallback(() => {
+    disconnectWallet()?.catch(() => {});
+    setAddress(null);
+  }, []);
+
+  const reloadMarkets = markets.reload;
+  const reload = useCallback(() => {
+    reloadMarkets();
+    reloadAccount();
+  }, [reloadMarkets, reloadAccount]);
+
+  const run = useCallback<AppState["run"]>(
+    async (label, send) => {
+      setTx({ label, phase: "wallet" });
+      try {
+        const hash = await send((h) => setTx({ label, phase: "block", hash: h }));
+        setTx({ label, phase: "done", hash });
+        return true;
+      } catch (e) {
+        setTx((t) => ({ label, phase: "error", hash: t?.hash, message: (e as Error).message }));
+        return false;
+      } finally {
+        reload();
+      }
+    },
+    [reload],
+  );
+
+  const value = useMemo<AppState>(() => {
+    const hs = markets.data ? holdings(markets.data, account.data?.position ?? null) : [];
+    const profile = account.data?.position.profile ?? null;
+    return {
+      address,
+      connect,
+      disconnect,
+      walletError,
+      markets: markets.data,
+      marketsError: markets.error,
+      account: account.data,
+      holdings: hs,
+      profile,
+      totals: account.data ? totals(hs, Number(profile?.ltv_multiplier ?? 0)) : null,
+      spendable(m) {
+        const b = account.data?.balances[m.asset.key] ?? 0n;
+        if (!("native" in m.asset.info)) return b;
+        return b > MEC_GAS_RESERVE ? b - MEC_GAS_RESERVE : 0n;
+      },
+      tx,
+      clearTx: () => setTx(null),
+      run,
+      dialog,
+      open: (action, market) => {
+        setTx((t) => (t?.phase === "error" ? null : t)); // an old failure must not show in the new dialog
+        setDialog({ action, market });
+      },
+      close: () => setDialog(null),
+      reload,
+    };
+  }, [address, connect, disconnect, walletError, markets.data, markets.error, account.data, tx, run, dialog, reload]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
