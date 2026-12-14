@@ -120,13 +120,14 @@ Engraved line art generated with GPT image (sources in `/art/*.png`, kept out of
 | `head-bald.svg` | traced vector, `currentColor` | the liquidation moment |
 | `seed.svg` | traced vector, `currentColor` | drifting seeds, small accents |
 | `stem.svg` | traced vector, `currentColor` | tier list, roadmap |
+| `glyph.svg` | traced vector, `currentColor`, strokes thickened before tracing | eyebrow ornament, one on each side (mirror the right one with `scaleX(-1)`) |
 
 Rules:
 - Render every asset as a CSS mask (`mask: url(...) center / contain no-repeat`) over a `background-color` from the tokens. An `<img>` ignores `currentColor`, so the SVGs would come out black.
 - Fine-hair art stays raster: tracing it at any threshold either breaks the filaments or clumps them, and the SVG would weigh about 900KB.
 - "Drawing in" is a mask reveal (a gradient mask sweeping across, or a radial one growing from the seed head), not a stroke animation, since traced art has filled outlines, not strokes.
 - The pattern tile repeats seamlessly left to right but not top to bottom. Use `repeat-x` at a tile height larger than the element, as the footer wordmark does.
-- Still needed: the eyebrow glyph. The first attempt drew a whole small plant; the brief is a single sideways seed with a wind flourish that reads at 16px.
+- The glyph is at least 16px tall (about 51px wide). Use ink on paper and pollen on forest panels; pollen on paper is too faint at that size.
 - Existing: the Meshy GLBs and the two flower renders (re-render on a paper background if used on light panels).
 
 ## 7. Do not
