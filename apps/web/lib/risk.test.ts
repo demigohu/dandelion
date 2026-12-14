@@ -30,11 +30,11 @@ const usd = market("testUSD", 6, 1);
 const mec = market("MEC", 8, 0.1, { borrow_enabled: false, max_ltv: "0.5", liquidation_threshold: "0.6", debt_ceiling_usd: "50000", borrowable_in_isolation: false });
 const btc = market("testBTC", 8, 90000, { max_ltv: "0.7", liquidation_threshold: "0.78", borrowable_in_isolation: false });
 const bloom: Profile = {
-  did: "1", active: true, kyc_level: 2, tier: "bloom", ltv_multiplier: "0.8", debt_limit_usd: "200",
+  did: "1", active: true, kyc_level: 2, tier: "bloom", ltv_multiplier: "0.8",
   roots: { score: 0, ever_liquidated: false, lockout_until: 0, cycle: null },
 };
 const empty = holdings([usd, mec, btc], null);
-const ctx = { wallet: 10n ** 12n, profile: bloom, identityDebtUsd: 0 };
+const ctx = { wallet: 10n ** 12n, profile: bloom };
 
 test("first MEC supply turns on as isolated collateral", () => {
   const hs = apply(empty, "supply", mec, 1000n * 10n ** 8n); // 1,000 MEC = 100 USD
@@ -51,10 +51,11 @@ test("MEC collateral borrows testUSD up to the tier LTV, and never testBTC", () 
   assert.ok("blocked" in limit("borrow", btc, hs, ctx));
 });
 
-test("the identity debt limit wins when it is smaller", () => {
+test("large collateral borrows large: the tier's share of LTV, with no dollar cap per identity", () => {
   const hs = apply(empty, "supply", btc, 10n ** 8n); // 1 BTC = 90,000 USD
-  const l = limit("borrow", usd, hs, { ...ctx, identityDebtUsd: 150 });
-  assert.ok("max" in l && l.why === "your ME ID's debt limit" && l.max === 49_750_000n);
+  const l = limit("borrow", usd, hs, ctx);
+  // 90,000 x 70% x 0.8 (Bloom) = 50,400 USD, less the 0.5% preview margin.
+  assert.ok("max" in l && l.why === "your borrow limit" && l.max === 50_148_000_000n);
 });
 
 test("no ME ID cannot borrow but can supply", () => {

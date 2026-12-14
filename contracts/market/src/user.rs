@@ -220,10 +220,6 @@ pub fn borrow(
     {
         return Err(ContractError::BorrowCapacityExceeded {});
     }
-    if h.identity_debt_usd > profile.debt_limit_usd {
-        return Err(ContractError::IdentityLimitExceeded {});
-    }
-
     let callback = IdentityMsg::OnBorrow {
         did: did.clone(),
         debt_usd: h.identity_debt_usd,

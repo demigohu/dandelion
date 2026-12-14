@@ -21,7 +21,7 @@ for (const [address, tier] of Object.entries(expected)) {
   if (!ok) failures++;
   console.log(
     `${ok ? "ok  " : "FAIL"} ${address}  tier=${p.tier} (expected ${tier})  did=${p.did ?? "-"}  ` +
-      `kyc=${p.kyc_level}  active=${p.active}  limit=${p.debt_limit_usd} USD`,
+      `kyc=${p.kyc_level}  active=${p.active}  ltv_multiplier=${p.ltv_multiplier}`,
   );
 }
 process.exitCode = failures ? 1 : 0;

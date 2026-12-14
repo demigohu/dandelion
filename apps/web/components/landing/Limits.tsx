@@ -11,17 +11,14 @@ const COLLATERAL = [
   { symbol: "testBTC", maxLtv: 0.7 },
 ];
 
-/** The two-limits calculator as an engraved card (§5.4). */
+/** Borrowing power by tier as an engraved card (§5.4). */
 export function Limits() {
   const reduce = useReducedMotion();
   const [asset, setAsset] = useState(COLLATERAL[0]);
-  const [value, setValue] = useState(1000);
+  const [value, setValue] = useState(10_000);
 
-  const rows = TIERS.filter((t) => t.id !== "seed").map((t) => {
-    const byLtv = value * asset.maxLtv * t.multiplier;
-    return { ...t, byLtv, borrow: Math.min(byLtv, t.debtLimit), byLimit: t.debtLimit < byLtv };
-  });
-  const scale = Math.max(...rows.map((r) => r.byLtv), 1);
+  const rows = TIERS.filter((t) => t.id !== "seed").map((t) => ({ ...t, borrow: value * asset.maxLtv * t.multiplier }));
+  const scale = Math.max(...rows.map((r) => r.borrow), 1);
 
   return (
     <section id="limits" className="mx-auto grid max-w-[1440px] scroll-mt-16 items-center gap-12 px-4 py-28 md:grid-cols-[1fr_1.1fr] md:gap-20 md:px-12 md:py-40">
@@ -31,8 +28,8 @@ export function Limits() {
         </h2>
         <Reveal delay={0.15}>
           <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-ink-2">
-            Pick a collateral and a value. Each tier gets the smaller of two limits: its share of the collateral, or the debt
-            cap for one ME ID.
+            Pick a collateral and a value. Your tier sets how much of that collateral you can borrow against. Supply more and
+            you can borrow more, with no cap per person.
           </p>
         </Reveal>
       </div>
@@ -61,9 +58,9 @@ export function Limits() {
             </span>
             <input
               type="range"
-              min={50}
-              max={2000}
-              step={50}
+              min={500}
+              max={100_000}
+              step={500}
               value={value}
               onChange={(e) => setValue(Number(e.target.value))}
               className="accent-forest"
@@ -83,14 +80,15 @@ export function Limits() {
                 animate={{ scaleX: r.borrow / scale }}
                 transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
               />
-              <p className="mt-2 text-sm text-ink-3">
-                {r.byLimit
-                  ? `Capped by the ${usd(r.debtLimit, 0)} debt limit`
-                  : `Capped at ${Math.round(asset.maxLtv * r.multiplier * 100)}% of the collateral`}
-              </p>
+              <p className="mt-2 text-sm text-ink-3">{Math.round(asset.maxLtv * r.multiplier * 100)}% of the collateral</p>
             </li>
           ))}
         </ul>
+        {asset.symbol === "MEC" && (
+          <p className="mt-8 border-t border-hair pt-6 text-sm leading-relaxed text-ink-3">
+            MEC has no market price yet, so all MEC-backed loans together stop at 50,000 USD.
+          </p>
+        )}
       </Reveal>
     </section>
   );

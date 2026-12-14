@@ -7,7 +7,7 @@ import { Reveal, Rise } from "./motion";
 const RULES = [
   "A Root grows when your debt returns to zero after at least 7 days, with a peak of 20 USD or more.",
   "One loan cycle earns one Root, so small borrow and repay loops cannot farm them.",
-  "Five Roots on Bloom KYC give Puff: the full LTV of every asset and a 500 USD debt limit.",
+  "Five Roots on Bloom KYC give Puff: the full LTV of every asset.",
   "A liquidation resets Roots to 0, closes Puff for good, and pauses new Roots for 30 days.",
   "On testnet a cycle takes 2 minutes and the lockout 5, so you can walk the whole path in one sitting.",
 ];

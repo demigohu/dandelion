@@ -80,7 +80,7 @@ function worstMarkets(now: number): Market[] {
 }
 
 const profile = (o: Omit<Partial<Profile>, "roots"> & { roots?: Partial<Profile["roots"]> }): Profile => ({
-  did: null, active: false, kyc_level: 0, tier: "seed", ltv_multiplier: "0", debt_limit_usd: "0", ...o,
+  did: null, active: false, kyc_level: 0, tier: "seed", ltv_multiplier: "0", ...o,
   roots: { score: 0, ever_liquidated: false, lockout_until: 0, cycle: null, ...o.roots },
 });
 
@@ -96,7 +96,7 @@ export function fixture(mode: DataMode): Fixture {
   const now = Math.floor(Date.now() / 1000);
 
   if (mode === "worst") {
-    // Bloom at KYC 5, liquidated once (Roots back to 0, still locked out), debt past both limits.
+    // Bloom at KYC 5, liquidated once (Roots back to 0, still locked out), debt above its borrow limit.
     return {
       markets: worstMarkets(now),
       position: {
@@ -109,7 +109,7 @@ export function fixture(mode: DataMode): Fixture {
           withdraw_capacity_usd: "228.395061", identity_debt_usd: "201.54",
         },
         profile: profile({
-          did: "9007199254740993123", active: true, kyc_level: 5, tier: "bloom", ltv_multiplier: "0.8", debt_limit_usd: "200",
+          did: "9007199254740993123", active: true, kyc_level: 5, tier: "bloom", ltv_multiplier: "0.8",
           roots: { score: 0, ever_liquidated: true, lockout_until: now + 86_340, cycle: { opened_at: now - 600, peak_debt_usd: "199.999999" } },
         }),
       },
@@ -142,7 +142,7 @@ export function fixture(mode: DataMode): Fixture {
     position: {
       reserves: [{ asset: MEC.info, supplied: "100000000", borrowed: "0", collateral: true }],
       valuation: { collateral_usd: "0.1", debt_usd: "0", health_factor: null, borrow_capacity_usd: "0.03", withdraw_capacity_usd: "0.05", identity_debt_usd: "0" },
-      profile: profile({ did: "1", active: true, kyc_level: 1, tier: "sprout", ltv_multiplier: "0.6", debt_limit_usd: "50", roots: { score: 1 } }),
+      profile: profile({ did: "1", active: true, kyc_level: 1, tier: "sprout", ltv_multiplier: "0.6", roots: { score: 1 } }),
     },
     balances: { usd: 1_000_000n, btc: 1n, mec: 100_000_000n },
     unhealthy: [{ address: "me1t9w2k3x8c4v5b6n7m8l9k0j1h2g3f4d5s6a7p8", hf: 0.98, position: unhealthyPosition("1000000", "0", "0.98") }],

@@ -1,15 +1,14 @@
-import { usd } from "@/lib/format";
 import { TIERS } from "@/lib/tiers";
 import { Reveal } from "./motion";
 
 const TAGS: Record<string, string[]> = {
   seed: ["No ME ID", "Supply only"],
-  sprout: ["KYC level 1", "60% of LTV"],
-  bloom: ["KYC level 2+", "80% of LTV"],
-  puff: ["5 Roots", "Full LTV"],
+  sprout: ["KYC level 1"],
+  bloom: ["KYC level 2+"],
+  puff: ["Bloom KYC", "5 Roots"],
 };
 
-/** Tiers as full-width list rows: tags left, giant name centre, debt limit right (§5.5). */
+/** Tiers as full-width list rows: tags left, giant name centre, share of LTV right (§5.5). */
 export function Tiers() {
   return (
     <section aria-label="Tiers" className="border-t border-hair">
@@ -27,8 +26,8 @@ export function Tiers() {
               {t.name}
             </h3>
             <p className="text-right">
-              <span className="label block text-ink-3">Debt limit</span>
-              <span className="font-mono text-xl tabular">{t.debtLimit ? usd(t.debtLimit, 0) : "None"}</span>
+              <span className="label block text-ink-3">Share of LTV</span>
+              <span className="font-mono text-xl tabular">{t.multiplier >= 1 ? "Full" : t.multiplier ? `${t.multiplier * 100}%` : "None"}</span>
             </p>
           </div>
         </Reveal>

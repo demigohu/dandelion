@@ -42,7 +42,6 @@ export type Profile = {
   kyc_level: number;
   tier: Tier;
   ltv_multiplier: string;
-  debt_limit_usd: string;
   roots: {
     score: number;
     ever_liquidated: boolean;

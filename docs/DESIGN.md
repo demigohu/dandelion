@@ -99,8 +99,8 @@ Everything collapses to static under `prefers-reduced-motion`.
 1. **Preloader.** Forest field, `DANDELION` wordmark small at the bottom, lifts away.
 2. **Hero.** Split nav around the centred wordmark. Engraved line-art dandelion ornament behind, drawing in. Eyebrow "IDENTITY LENDING ON ME HUB" between ornament glyphs. The giant `DANDELION` wordmark across the full width. Pinned primary action.
 3. **Statement panel** (forest inset panel). "Borrow against MEC. Your ME ID sets the limit", centred serif, italic last phrase, with two or three small framed images around it (flower renders, ME Pass card).
-4. **Two limits.** The calculator as an engraved card next to the tier list rows.
-5. **Tiers as list rows.** Seed, Sprout, Bloom, Puff in giant serif, tags left (KYC level, LTV share), debt limit right.
+4. **Borrowing power.** The calculator as an engraved card: collateral, value, and what each tier can borrow.
+5. **Tiers as list rows.** Seed, Sprout, Bloom, Puff in giant serif, tags left (KYC level), share of LTV right.
 6. **Roots.** Engraved cards numbered No 01 to No 05 scattered on a column grid (the testimonial pattern), each one a Roots rule; the Roots meter fills as you scroll.
 7. **The liquidation moment** (forest-deep inset panel). The 3D Meshy flower lives here only: the seed head blows away when the visitor presses "See a liquidation". Copy explains who pays, in order.
 8. **Live pools.** List rows: asset name in serif, tags (Collateral only, Isolated), rates and size right.

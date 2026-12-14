@@ -28,12 +28,11 @@ export function Paths() {
         <p className="label text-ink-3">For borrowers</p>
         <h2 className="mt-4 font-display text-5xl tracking-[-0.03em] text-forest">Borrow</h2>
         <p className="mt-6 text-lg leading-relaxed text-ink">
-          Supply collateral, then borrow testUSD or testBTC against it. Your ME ID tier decides how much: a share of your
-          collateral&apos;s value, and one dollar cap on the debt of your whole identity.
+          Supply collateral, then borrow testUSD or testBTC against it. Your ME ID tier decides how much of each
+          asset&apos;s LTV you get: 60% for Sprout, 80% for Bloom, all of it for Puff.
         </p>
         <p className="mt-4 leading-relaxed text-ink-2">
-          Limits start small on purpose, at 50 USD for Sprout, 200 for Bloom and 500 for Puff. The risk admin raises them as the
-          pools grow.
+          There is no cap per person. 100,000 USD of testBTC lets a Bloom borrower take up to 56,000 USD.
         </p>
         <p className="mb-10 mt-4 leading-relaxed text-ink-2">
           Repay on time and your ME ID earns Roots, a repayment record that belongs to you, so better terms follow you to any

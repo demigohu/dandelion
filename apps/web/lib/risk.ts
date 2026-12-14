@@ -110,7 +110,7 @@ export function limit(
   action: Action,
   m: Market,
   hs: Holding[],
-  ctx: { wallet: bigint; profile: Profile | null; identityDebtUsd: number },
+  ctx: { wallet: bigint; profile: Profile | null },
 ): Limit {
   const h = holdingOf(hs, m);
   const p = m.reserve.config.params;
@@ -163,7 +163,6 @@ export function limit(
 
   const opts = [
     { max: toUnits(m, (t.borrowCapUsd - t.debtUsd) * MARGIN), why: "your borrow limit" },
-    { max: toUnits(m, (n(prof.debt_limit_usd) - ctx.identityDebtUsd) * MARGIN), why: "your ME ID's debt limit" },
     { max: BigInt(m.reserve.state.cash), why: "the cash in the pool" },
   ];
   if (p.borrow_cap) opts.push({ max: BigInt(p.borrow_cap) - BigInt(m.reserve.total_borrowed), why: "the pool's borrow cap" });
@@ -174,13 +173,6 @@ export function limit(
     opts.push({ max: BigInt(Math.floor(left * 10 ** m.asset.decimals)), why: `the ${ip.config.params.debt_ceiling_usd} USD ceiling on ${t.isolated.asset.symbol}-backed debt` });
   }
   const best = min(...opts);
-  if (best.max <= 0n) {
-    return {
-      blocked:
-        best.why === "your ME ID's debt limit"
-          ? `Your ME ID has reached its ${prof.debt_limit_usd} USD debt limit. Repay to borrow again.`
-          : `You have reached ${best.why}. Repay or add collateral to borrow more.`,
-    };
-  }
+  if (best.max <= 0n) return { blocked: `You have reached ${best.why}. Repay or add collateral to borrow more.` };
   return best;
 }

@@ -99,10 +99,7 @@ function IdentityStrip() {
   const now = useNow(10_000);
   if (!profile || !account) return <section aria-busy="true" aria-label="Loading your ME ID" className="engraved h-36" />;
 
-  const idDebtRaw = account.position.valuation?.identity_debt_usd;
-  const idDebt = idDebtRaw == null ? null : Number(idDebtRaw);
-  const limitUsd = Number(profile.debt_limit_usd);
-  const over = idDebt !== null && idDebt > limitUsd;
+  const share = Number(profile.ltv_multiplier);
 
   return (
     <section className="engraved grid gap-6 p-6 md:grid-cols-[auto_1fr_1fr_1.4fr] md:items-center md:gap-10 md:p-8">
@@ -128,15 +125,13 @@ function IdentityStrip() {
       {profile.tier !== "seed" ? (
         <div>
           <div className="flex justify-between gap-3 text-sm">
-            <span className="label text-ink-3">Debt limit</span>
-            <span className={`whitespace-nowrap font-mono tabular ${over ? "text-danger" : ""}`}>
-              {idDebt === null ? "Unavailable" : `${usd(idDebt)} / ${usd(limitUsd, 0)}`}
-            </span>
+            <span className="label text-ink-3">Share of LTV</span>
+            <span className="whitespace-nowrap font-mono tabular">{share >= 1 ? "Full" : `${Math.round(share * 100)}%`}</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10" role="presentation">
-            <div className={`h-full origin-left rounded-full ${over ? "bg-danger" : "bg-forest"}`} style={{ transform: `scaleX(${Math.min((idDebt ?? 0) / limitUsd, 1)})` }} />
+            <div className="h-full origin-left rounded-full bg-forest" style={{ transform: `scaleX(${Math.min(share, 1)})` }} />
           </div>
-          <p className="mt-2 text-xs text-ink-3">{over ? "Interest pushed debt past the limit. Repay below it to borrow again" : "Across every wallet tied to this ME ID"}</p>
+          <p className="mt-2 text-xs text-ink-3">Of each collateral&apos;s max LTV, on every wallet tied to this ME ID</p>
         </div>
       ) : (
         <div />
@@ -326,7 +321,7 @@ function AssetsToBorrow() {
             {borrowable.map((m) => {
               const lim =
                 address && account
-                  ? limit("borrow", m, holdings, { wallet: spendable(m), profile, identityDebtUsd: Number(account.position.valuation?.identity_debt_usd ?? 0) })
+                  ? limit("borrow", m, holdings, { wallet: spendable(m), profile })
                   : null;
               return (
                 <tr key={m.asset.key} className={row}>

@@ -14,8 +14,6 @@ pub enum Tier {
 pub struct TierParams {
     /// Share of each collateral's max LTV this tier may borrow against, in (0, 1].
     pub ltv_multiplier: Decimal256,
-    /// Total debt allowed per identity, across all assets and addresses.
-    pub debt_limit_usd: Decimal256,
 }
 
 #[cw_serde]
@@ -105,6 +103,5 @@ pub struct ProfileResponse {
     pub kyc_level: u8,
     pub tier: Tier,
     pub ltv_multiplier: Decimal256,
-    pub debt_limit_usd: Decimal256,
     pub roots: RootsState,
 }

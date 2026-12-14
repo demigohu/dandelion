@@ -12,8 +12,8 @@ export function Hero() {
         Lending on ME Hub that <span className="italic text-forest">knows who is borrowing</span>
       </h1>
       <p className="hero-in mt-8 max-w-[46ch] text-center text-lg leading-relaxed text-ink-2 [--d:120ms] md:text-xl">
-        Lenders earn interest from borrowers who each hold an ME ID. Each borrower gets one debt limit, however many wallets
-        they use.
+        Lenders earn interest. Borrowers need an ME ID, and their KYC level and repayment record decide how much of their
+        collateral they can borrow against.
       </p>
       <div className="hero-in mt-10 flex flex-wrap justify-center gap-3 [--d:240ms]">
         <Link href="/app/markets" className="btn btn-primary h-12 px-8">

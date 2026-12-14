@@ -36,7 +36,6 @@ export function ActionDialog() {
     const lim = limit(action, m, holdings, {
       wallet: spendable(m),
       profile,
-      identityDebtUsd: Number(account.position.valuation?.identity_debt_usd ?? 0),
     });
     const amount = parseUnits(input, m.asset.decimals);
     const now = totals(holdings, mult);

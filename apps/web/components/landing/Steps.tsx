@@ -6,8 +6,8 @@ const STEPS = [
     body: "MEC or testBTC. MEC is isolated, so it backs testUSD loans only, up to 50,000 USD across all borrowers.",
   },
   {
-    title: "Borrow up to your limit",
-    body: "The app shows the smaller of your two limits before you sign. The contract checks both again against your live ME ID.",
+    title: "Borrow against it",
+    body: "Your tier sets how much of the collateral you can use, from 60% of its LTV for Sprout to all of it for Puff. The contract reads your ME ID again when you sign.",
   },
   {
     title: "Repay to zero, earn a Root",

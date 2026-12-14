@@ -27,7 +27,7 @@ All materials in English. Use the registered team name and the team leader's ME 
 | Criterion | Weight | What we show |
 |---|---|---|
 | Technical implementation | 30 | Modular contracts, interest index math, health factor, liquidation, deficit accounting, flash loans, oracle safeguards, decimal normalization, test suites |
-| ME application | 25 | On-chain ME ID read on every borrow (allowlisted on mainnet too), per-identity limits, Roots per identity, MEC as native collateral, deployed on ME Hub |
+| ME application | 25 | On-chain ME ID read on every borrow (allowlisted on mainnet too), tier LTV per identity, Roots per identity, MEC as native collateral, deployed on ME Hub |
 | Product value | 20 | MEC holders vs USDT holders; first money market on ME |
 | Innovation | 15 | Identity-based borrowing terms inside an open, permissionless pool |
 | User experience | 10 | Automatic tiers, faucet, plain language, health colors |

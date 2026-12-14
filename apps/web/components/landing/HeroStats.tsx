@@ -2,16 +2,13 @@
 
 import { usd } from "@/lib/format";
 import { loadMarketsShared, toUsd } from "@/lib/market";
-import { TIERS } from "@/lib/tiers";
 import { usePoll } from "@/lib/usePoll";
-
-const limits = TIERS.map((t) => t.debtLimit).filter((l) => l > 0);
-const RANGE = `${usd(Math.min(...limits), 0)} to ${usd(Math.max(...limits), 0)}`;
 
 /** Live figures under the hero, the way lending sites lead with their numbers. */
 export function HeroStats() {
   const { data } = usePoll("markets", loadMarketsShared, 30_000);
   const supplied = data?.reduce((a, m) => a + (toUsd(m, m.reserve.total_supplied) ?? 0), 0);
+  const borrowed = data?.reduce((a, m) => a + (toUsd(m, m.reserve.total_borrowed) ?? 0), 0);
   // An asset without an oracle price adds $0 above, so say which ones are left out.
   const unpriced = data?.filter((m) => m.price === null).map((m) => m.asset.symbol) ?? [];
 
@@ -22,7 +19,7 @@ export function HeroStats() {
         value={supplied === undefined ? null : usd(supplied)}
         note={unpriced.length ? `Excludes ${unpriced.join(" and ")}, ${unpriced.length === 1 ? "which has" : "which have"} no price right now` : undefined}
       />
-      <Stat label="Debt limit per ME ID" value={RANGE} />
+      <Stat label="Borrowed on testnet" value={borrowed === undefined ? null : usd(borrowed)} />
     </dl>
   );
 }

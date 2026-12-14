@@ -296,16 +296,15 @@ impl Suite {
                 None,
             )
             .unwrap();
-        let tier = |m: &str, l: &str| TierParams {
+        let tier = |m: &str| TierParams {
             ltv_multiplier: dec(m),
-            debt_limit_usd: dec(l),
         };
         let identity_msg = id::InstantiateMsg {
             address_provider: provider.to_string(),
             tiers: Tiers {
-                sprout: tier("0.6", "50"),
-                bloom: tier("0.8", "200"),
-                puff: tier("1", "500"),
+                sprout: tier("0.6"),
+                bloom: tier("0.8"),
+                puff: tier("1"),
             },
             level_map: [
                 Tier::Seed,

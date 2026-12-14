@@ -78,9 +78,6 @@ pub enum ContractError {
     #[error("not enough collateral for this borrow at your tier")]
     BorrowCapacityExceeded {},
 
-    #[error("this borrow would pass your identity's debt limit")]
-    IdentityLimitExceeded {},
-
     #[error("this would leave the position above its maximum LTV")]
     WithdrawCapacityExceeded {},
 

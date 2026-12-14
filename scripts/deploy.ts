@@ -32,9 +32,9 @@ const register = async (key: string, address: string) => {
 const identity = await deploy(ctx, d, "identity", await upload(ctx, d, "identity"), {
   address_provider: provider,
   tiers: {
-    sprout: { ltv_multiplier: "0.6", debt_limit_usd: "50" },
-    bloom: { ltv_multiplier: "0.8", debt_limit_usd: "200" },
-    puff: { ltv_multiplier: "1", debt_limit_usd: "500" },
+    sprout: { ltv_multiplier: "0.6" },
+    bloom: { ltv_multiplier: "0.8" },
+    puff: { ltv_multiplier: "1" },
   },
   level_map: ["seed", "sprout", "bloom", "bloom", "bloom", "bloom"],
   roots: { max_score: 5, min_cycle_duration: 120, min_cycle_value_usd: "20", liquidation_lockout: 300 },

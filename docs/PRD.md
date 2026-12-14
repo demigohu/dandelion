@@ -20,7 +20,7 @@ What makes Dandelion different is that borrowing is tied to a person, not a wall
 
 - Only people with an **active ME ID** can borrow.
 - How much someone can borrow depends on their **KYC level** and **repayment history**.
-- Debt limits apply **per identity**, not per address.
+- Tier and repayment history follow the **identity**, across every wallet it uses.
 - Repayment history (**Roots**) belongs to the identity and unlocks better terms.
 
 The pools stay open to everyone else. Lenders, liquidators and flash-loan users need no ME ID, because their actions carry no credit risk for the protocol.
@@ -40,7 +40,7 @@ The pools stay open to everyone else. Lenders, liquidators and flash-loan users 
 ### Goals
 - **G1.** A complete money market on ME Hub: supply, withdraw, borrow, repay, liquidate and flash loans, across multiple reserves.
 - **G2.** ME ID read on-chain in every credit decision, never from an off-chain list.
-- **G3.** Robust risk controls: per-asset risk parameters, supply and borrow caps, per-identity debt limits, freeze and pause, oracle safeguards, and explicit bad-debt (deficit) accounting.
+- **G3.** Robust risk controls: per-asset risk parameters, supply and borrow caps, isolation with debt ceilings, freeze and pause, oracle safeguards, and explicit bad-debt (deficit) accounting.
 - **G4.** Audit-ready engineering: modular, upgradeable contracts, role-based access control, unit, integration and invariant test suites, and a written threat model.
 - **G5.** A first-time user can go from "connect wallet" to "borrowed" in under two minutes, in plain language.
 
@@ -99,42 +99,38 @@ The pools stay open to everyone else. Lenders, liquidators and flash-loan users 
 ### 6.1 Source of truth
 On every credit decision, Dandelion queries the ME Hub DID module from inside its contract (`/metaearth.did.Query/Did`). ME confirmed this query is allowlisted on both mainnet and testnet. Fields used: `did`, `status`, `kycLevel`. An address without an ME ID returns no record and is treated as Seed.
 
-### 6.2 Two limits on every borrow
-Each borrow is checked against two limits. **The smaller one wins.**
-
-1. **Borrowing power (LTV):** a percentage of your collateral's value. It depends on the asset and your tier.
-2. **Debt limit:** a fixed USD amount per identity. It depends only on your tier.
+### 6.2 How much you can borrow
+Borrowing power works as in other pooled money markets: the value of each collateral × that asset's LTV. Your tier sets how much of that LTV you get. There is **no separate dollar cap per person**: risk is managed per asset, through LTV, liquidation thresholds, supply and borrow caps, and isolation with a debt ceiling for collateral that has no market price yet (§7).
 
 ### 6.3 Tiers
 
 LTV is set per collateral asset. Assets that are borrow-only (none today) have no LTV.
 
-| Tier | Requirement | LTV on MEC | LTV on testBTC | LTV on testUSD | Debt limit per identity |
-|---|---|---|---|---|---|
-| 🌱 **Seed** | No ME ID, or ME ID not ACTIVE | — | — | — | Cannot borrow (can supply, liquidate, flash loan) |
-| 🌿 **Sprout** | `kycLevel` 1 | 30% | 42% | 45% | 50 USD |
-| 🌼 **Bloom** | `kycLevel` 2 or higher | 40% | 56% | 60% | 200 USD |
-| 🌕 **Puff** | Bloom + Roots 5/5 + never liquidated | 50% | 70% | 75% | 500 USD |
+| Tier | Requirement | LTV on MEC | LTV on testBTC | LTV on testUSD |
+|---|---|---|---|---|
+| 🌱 **Seed** | No ME ID, or ME ID not ACTIVE | Cannot borrow (can supply, liquidate, flash loan) | | |
+| 🌿 **Sprout** | `kycLevel` 1 | 30% | 42% | 45% |
+| 🌼 **Bloom** | `kycLevel` 2 or higher | 40% | 56% | 60% |
+| 🌕 **Puff** | Bloom + Roots 5/5 + never liquidated | 50% | 70% | 75% |
 
 Puff gets each asset's highest LTV. Bloom gets 80% of it and Sprout 60%. That rule is how a newly listed asset gets its tier LTVs.
 
-**Example.** You supply MEC worth 1,000 USD.
+**Example.** What you can borrow, by tier:
 
-| Tier | Limit 1: LTV | Limit 2: debt limit | **You can borrow** |
-|---|---|---|---|
-| 🌿 Sprout | 30% → 300 USD | 50 USD | **50 USD** |
-| 🌼 Bloom | 40% → 400 USD | 200 USD | **200 USD** |
-| 🌕 Puff | 50% → 500 USD | 500 USD | **500 USD** |
+| Tier | MEC worth 1,000 USD | testBTC worth 100,000 USD |
+|---|---|---|
+| 🌿 Sprout | **300 USD** | **42,000 USD** |
+| 🌼 Bloom | **400 USD** | **56,000 USD** |
+| 🌕 Puff | **500 USD** | **70,000 USD** |
 
-With MEC worth only 100 USD, the LTV is the tighter limit: Sprout 30 USD, Bloom 40 USD, Puff 50 USD.
+MEC-backed borrowing also counts against MEC's debt ceiling (50,000 USD across all borrowers, §7).
 
 Rules:
 - Tiers change only how much you can **borrow**. The **liquidation threshold is the same for everyone** (§7.2), so a tier downgrade never makes an existing position liquidatable.
 - The `kycLevel → tier` mapping is config. Until ME defines `kycLevel` 3–5, they count as level 2.
-- The debt limit covers the identity's total debt across all assets, in USD, checked on every borrow. Accrued interest can push debt above the limit. It is never cut back by force, but no new borrowing is allowed until debt is below the limit again.
-- Limits start conservative because MEC has no market price yet and pools start small. The risk admin raises them as liquidity and price data grow.
+- MEC has no market price yet, so it is isolated collateral with a low LTV and a debt ceiling. The risk admin widens these as price data and liquidity grow.
 
-**Why identity earns better terms.** Identity does not change how far MEC's price can fall. What it changes is **concentration risk**. Because each person's debt is capped, every liquidation stays small enough for a thin market to absorb, and an attacker cannot spread one large position across thousands of wallets. The per-identity limit is the main risk control. The higher LTV for better tiers rewards proven behavior inside that bound.
+**Why identity earns better terms.** Identity decides who may borrow and how much of their collateral they can use. An address without an active ME ID cannot borrow at all, so every loan has a verified person behind it. A higher KYC level and a clean repayment record (Roots) earn a larger share of each asset's LTV, up to the full LTV for Puff. Extra wallets gain nothing, because tier and Roots follow the identity. Price risk stays where other money markets put it: in each asset's LTV, liquidation threshold, caps and, for MEC, isolation.
 
 ### 6.4 Roots (repayment reputation)
 Roots is a score from 0 to 5, stored **per identity**.
@@ -254,7 +250,7 @@ Backstop staking, where users stake deposits as first loss in exchange for extra
 
 ### Screens
 1. **Connect**: the Meta Earth Wallet extension. ME Pass accounts use Ethereum-style addresses (keccak of the key at `m/44'/118'/0'/0/0`) and sign with `ethsecp256k1`, so a fallback wallet must support that. Plain Keplr derives a different, Cosmos-style address with no ME ID. Keplr with `eth-address-gen` / `eth-key-sign` is to be tested.
-2. **Identity card**: tier badge, `Roots 3/5`, debt limit used and total, and what unlocks the next tier.
+2. **Identity card**: tier badge, `Roots 3/5`, the tier's share of each asset's LTV, and what unlocks the next tier.
 3. **Markets**: per asset, supply APY, borrow APY, utilization, liquidity, and the user's LTV for their tier.
 4. **Supply / Withdraw** and **Borrow / Repay** dialogs, with a live preview of health factor and liquidation price.
 5. **Position**: collateral, debt, health bar.
@@ -302,7 +298,7 @@ Backstop staking, where users stake deposits as first loss in exchange for extra
 | Risk | Mitigation |
 |---|---|
 | MEC has no market price | Admin reference price with safeguards; pluggable price source; conservative LTVs and limits |
-| MEC price crashes and the market is thin | MEC collateral-only, low LTV, debt ceiling on MEC-backed debt, per-identity limits, oracle pause |
+| MEC price crashes and the market is thin | MEC collateral-only and isolated, low LTV, debt ceiling on MEC-backed debt, oracle pause |
 | Little stablecoin liquidity on ME | Yield gives holders a reason to bring stablecoins in; MBC-bridged assets in Phase 3 |
 | No MBC channels to other Cosmos chains yet | v1 accepts `ibc/...` denoms already; channels are an ME network decision |
 | Smart-contract bugs | Modular contracts, invariant tests, threat model, external audit before mainnet |
@@ -319,7 +315,7 @@ Backstop staking, where users stake deposits as first loss in exchange for extra
 | What do `kycLevel` 3, 4 and 5 represent? | Treated as level 2 (config) |
 | Can the `kyc` sub-account query be added to the allowlist? | Sub-accounts treated as Seed |
 | Is WASM upload on mainnet permissionless? | Asked before Phase 2 |
-| Can one ME ID be bound to more than one main address? | Limits keyed per identity either way |
+| Can one ME ID be bound to more than one main address? | Tier and Roots keyed per identity either way |
 
 ## 15. Glossary
 - **ME ID / DID:** Meta Earth's on-chain identity, issued after KYC in ME Pass.

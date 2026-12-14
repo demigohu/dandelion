@@ -174,7 +174,7 @@ Turns an address into a tier, and keeps Roots per ME ID.
 
 **Config (risk admin)**
 ```rust
-pub struct TierParams { ltv_multiplier: Decimal256, debt_limit_usd: Decimal256 }
+pub struct TierParams { ltv_multiplier: Decimal256 }
 pub struct Config {
     tiers: { sprout, bloom, puff: TierParams },   // Seed never borrows
     level_map: [Tier; 6],                         // kycLevel 0..=5 → tier; default [Seed, Sprout, Bloom, Bloom, Bloom, Bloom]
@@ -187,7 +187,7 @@ pub struct RootsParams {
     liquidation_lockout: u64,     // 30 days (testnet demo: 300 s)
 }
 ```
-Defaults: Sprout ×0.6 / 50 USD, Bloom ×0.8 / 200 USD, Puff ×1.0 / 500 USD.
+Defaults: Sprout ×0.6, Bloom ×0.8, Puff ×1.0. There is no per-identity dollar cap (removed in 0.2; `migrate` rewrites a 0.1 config that still has one).
 
 **Tier rule:** `base = level_map[kycLevel]` if status is ACTIVE, otherwise Seed. If `base ≥ Bloom` and `score == max_score` and `!ever_liquidated`, the tier is Puff.
 
@@ -212,7 +212,7 @@ pub struct RootsState {
 
 The market sends all three callbacks as sub-messages with `reply_on_error`. If identity fails, the market catches it, emits `identity_callback_failed`, and the user's action still succeeds. Roots may then miss one update; funds are never stuck.
 
-**Query:** `Profile { address }` → `{ address, did, active, kyc_level, tier, ltv_multiplier, debt_limit_usd, roots }`; `Roots { did }`; `Config {}`.
+**Query:** `Profile { address }` → `{ address, did, active, kyc_level, tier, ltv_multiplier, roots }`; `Roots { did }`; `Config {}`.
 
 ### 5.4 market
 
@@ -389,10 +389,9 @@ Three lines, each with one job:
 3. `identity.Profile(sender)`: tier is not Seed, otherwise fail with the reason (`NoMeId`, `MeIdInactive`, `IdentityUnavailable`).
 4. Prices for every asset the user holds are available.
 5. `debt_value + amount_value ≤ capacity`.
-6. `DID debt (all assets, all of the identity's addresses) + amount_value ≤ tier.debt_limit_usd`.
-7. `total_debt + amount ≤ borrow_cap`; `amount ≤ cash`.
-8. Isolation: if the user's collateral is isolated, the asset must be `borrowable_in_isolation`, and `isolation_debt_usd + face_value(amount) ≤ debt_ceiling_usd`.
-9. Write the position and `DID_DEBT`, move the tokens, update rates, send `identity.OnBorrow` (caught on error).
+6. `total_debt + amount ≤ borrow_cap`; `amount ≤ cash`.
+7. Isolation: if the user's collateral is isolated, the asset must be `borrowable_in_isolation`, and `isolation_debt_usd + face_value(amount) ≤ debt_ceiling_usd`.
+8. Write the position and `DID_DEBT` (still kept: Roots needs the identity's total debt to open and close loan cycles), move the tokens, update rates, send `identity.OnBorrow` (caught on error).
 
 ### 6.5b Repay, withdraw and collateral checks
 - **Repay:** no price, no identity lookup. Reduce `debt_scaled`, `DID_DEBT` and `isolation_debt_usd` (the last at face value). If the identity's debt is now 0, send `identity.OnDebtClosed` (caught on error). Refund any overpayment.
@@ -548,7 +547,7 @@ On testnet, the first deployment is checked by querying `identity.Profile` for t
 | T4 | Donation / share-inflation attack (sending tokens to skew share price) | Shares priced from indexes driven only by interest, never from token balance; `cash` tracked internally |
 | T5 | Rounding exploits over many small actions | Protocol-favoring rounding on every conversion (§6.3); invariant tests |
 | T6 | Spoofed MRC-20 deposit (`Receive` from an unlisted contract) | `info.sender` must be a listed reserve's token contract |
-| T7 | Sybil borrowing with many wallets | Borrowing needs an ACTIVE ME ID; limits are per identity, not per address |
+| T7 | Sybil borrowing with many wallets | Borrowing needs an ACTIVE ME ID; tier and Roots follow the identity, so extra wallets earn nothing |
 | T8 | Identity module unavailable or returning junk | Only `DID not found` maps to Seed; every other error fails closed (no borrow) |
 | T9 | Fake Roots (calling `OnBorrow` / `OnDebtClosed` directly) | Identity accepts these only from the market address in the address provider |
 | T10 | Wash-farming Roots with tiny loans | Minimum cycle duration, minimum peak value, one point per cycle, lockout after liquidation |

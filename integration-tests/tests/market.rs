@@ -80,13 +80,14 @@ fn borrowing_needs_an_active_me_id_and_respects_tier_limits() {
         ContractError::MeIdInactive {}.to_string()
     );
 
-    // Sprout: $1,000 of MEC × 50% × 0.6 = $300 by LTV, but the identity limit is $50.
+    // Sprout: $1,000 of MEC × 50% × 0.6 = $300. The tier sets the share of LTV; there is no
+    // separate dollar cap per identity, so the whole $300 is available.
     s.supply_mec(SPROUT, 10_000 * MEC).unwrap();
     assert_eq!(
-        err_of(s.borrow(SPROUT, s.usd_asset(), 51 * USD)),
-        ContractError::IdentityLimitExceeded {}.to_string()
+        err_of(s.borrow(SPROUT, s.usd_asset(), 301 * USD)),
+        ContractError::BorrowCapacityExceeded {}.to_string()
     );
-    s.borrow(SPROUT, s.usd_asset(), 50 * USD).unwrap();
+    s.borrow(SPROUT, s.usd_asset(), 300 * USD).unwrap();
 
     // Bloom with $100 of MEC: LTV is the tighter limit, $100 × 50% × 0.8 = $40.
     s.supply_mec(BLOOM, 1_000 * MEC).unwrap();
