@@ -7,7 +7,7 @@ type Bridge = {
   connect(params: string): Promise<{ status: string; addressList?: string[]; message?: string }>;
   disconnect(params: string): Promise<unknown>;
   // Accounts this site may use, or `{ status: "error", message: "not authorized" }`; never opens a popup.
-  getAccount(params: string): Promise<{ addressList?: { address: string }[] }>;
+  getAccount(params: string): Promise<{ status?: string; message?: string; addressList?: { address: string }[] }>;
   requestTransaction(params: string): Promise<{ txHash?: string; status?: string; message?: string }>;
   on(event: "accountsChanged", fn: (payload: unknown) => void): void;
   off(event: "accountsChanged", fn: (payload: unknown) => void): void;
@@ -28,10 +28,14 @@ export async function connect(): Promise<string> {
 
 export const disconnect = () => bridge()?.disconnect(JSON.stringify({}));
 
-/** `saved` if the wallet still grants it to this site, else null. Used after a reload. */
-export async function restore(saved: string): Promise<string | null> {
+/**
+ * True only when the wallet says this site lost `saved`. Its answer can take minutes (it may wait
+ * for the wallet UI), so callers use the saved address meanwhile; signing still needs the wallet.
+ */
+export async function revoked(saved: string): Promise<boolean> {
   const r = await bridge()?.getAccount(JSON.stringify({}));
-  return r?.addressList?.some((a) => a.address === saved) ? saved : null;
+  if (r?.status === "error") return r.message === "not authorized";
+  return !!r?.addressList && !r.addressList.some((a) => a.address === saved);
 }
 
 type Coin = { denom: string; amount: string };

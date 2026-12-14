@@ -8,7 +8,7 @@ import { holdings, totals, type Action, type Holding, type Totals } from "@/lib/
 import { FIXTURE_ADDRESS, fixture, type DataMode, type Fixture } from "@/lib/fixtures";
 import { useDataMode } from "@/lib/useDataMode";
 import { usePoll } from "@/lib/usePoll";
-import { bridge, connect as connectWallet, disconnect as disconnectWallet, restore, type Sent } from "@/lib/wallet";
+import { bridge, connect as connectWallet, disconnect as disconnectWallet, revoked, type Sent } from "@/lib/wallet";
 
 export type Tx = { label: string; phase: "wallet" | "block" | "done" | "error"; hash?: string; message?: string };
 
@@ -88,8 +88,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saved = localStorage.getItem(SAVED);
     } catch {}
     if (!saved) return;
-    // A wallet that revoked this site answers "not authorized", so the address is forgotten.
-    restore(saved).then(setAddress, () => {});
+    setWallet(saved);
+    revoked(saved).then((gone) => gone && setAddress(null), () => {});
   }, [setAddress]);
 
   // Follow account switches inside the wallet.
