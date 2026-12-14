@@ -3,14 +3,23 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-/** The one action, pinned bottom centre; it steps aside when the footer (which repeats it) is in view. */
+/** The one action, pinned bottom centre; it stays out of the way while the hero or the footer (both have it) is in view. */
 export function PinnedCta() {
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true);
   useEffect(() => {
-    const footer = document.querySelector("footer");
-    if (!footer) return;
-    const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { threshold: 0.05 });
-    io.observe(footer);
+    const targets = [document.querySelector("main > section"), document.querySelector("footer")].filter((e): e is Element => !!e);
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        setHidden(visible.size > 0);
+      },
+      { threshold: 0.05 },
+    );
+    targets.forEach((t) => io.observe(t));
     return () => io.disconnect();
   }, []);
   return (

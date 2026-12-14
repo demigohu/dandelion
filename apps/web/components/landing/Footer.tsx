@@ -2,8 +2,8 @@ import Link from "next/link";
 import { LiveStatus } from "./LiveStatus";
 
 const pages = [
+  { href: "#how", label: "How it works" },
   { href: "#limits", label: "Limits" },
-  { href: "#roots", label: "Roots" },
   { href: "#liquidation", label: "Safety" },
   { href: "#pools", label: "Pools" },
 ];

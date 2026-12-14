@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const left = [
+  { href: "#how", label: "How it works" },
   { href: "#limits", label: "Limits" },
-  { href: "#roots", label: "Roots" },
   { href: "#liquidation", label: "Safety" },
 ];
 const right = [

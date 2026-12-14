@@ -8,7 +8,7 @@ import { Reveal, Rise } from "./motion";
 const ORDER = [
   { title: "The borrower's collateral", body: "Below health 1.0 a liquidator repays up to half the debt, or all of it below 0.95, and takes collateral plus a bonus." },
   { title: "The treasury", body: "Debt left after the collateral is gone is covered from protocol revenue first." },
-  { title: "Every lender, equally", body: "Only what the treasury cannot cover is shared across lenders at the same rate, so leaving first gains nobody anything." },
+  { title: "Every lender, equally", body: "Only what the treasury cannot cover is shared across lenders, and every lender takes the same percentage hit, whenever they withdraw." },
 ];
 
 /** The one place the 3D flower lives: its seed head blows away on a liquidation (§5.7). */
@@ -63,13 +63,13 @@ export function Liquidation() {
           className={`absolute inset-x-0 top-0 -z-10 h-[420px] w-full touch-pan-y transition-opacity duration-1000 md:inset-0 md:h-full ${ready ? "opacity-100" : "opacity-0"}`}
         />
         {/* On phones the flower takes the top 420px and the copy sits below it; side by side from md. */}
-        <div className="pointer-events-none flex min-h-[760px] max-w-xl flex-col justify-between gap-10 p-8 pt-[440px] md:p-16">
+        <div className="pointer-events-none flex min-h-[760px] max-w-2xl flex-col justify-between gap-10 p-8 pt-[440px] md:p-16">
           <div>
             <Eyebrow tone="pollen" className="justify-start text-seed">
               When MEC crashes
             </Eyebrow>
             <h2 className="mt-8 font-display text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-              <Rise text="Who pays," italic="and in what order" />
+              <Rise text="Who pays when prices fall" />
             </h2>
           </div>
           <ol className="grid gap-6">

@@ -27,12 +27,12 @@ export function Limits() {
     <section id="limits" className="mx-auto grid max-w-[1440px] scroll-mt-16 items-center gap-12 px-4 py-28 md:grid-cols-[1fr_1.1fr] md:gap-20 md:px-12 md:py-40">
       <div>
         <h2 className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-          <Rise text="Two limits." italic="The smaller one wins" />
+          <Rise text="See how much you could borrow" />
         </h2>
         <Reveal delay={0.15}>
           <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-ink-2">
-            Your tier sets the share of your collateral you can borrow against. It also caps the total debt of your ME ID,
-            whichever wallets it uses.
+            Pick a collateral and a value. Each tier gets the smaller of two limits: its share of the collateral, or the debt
+            cap for one ME ID.
           </p>
         </Reveal>
       </div>

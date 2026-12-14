@@ -1,18 +1,18 @@
 "use client";
 
 import { apy, percent, usd } from "@/lib/format";
-import { loadMarkets, toUsd } from "@/lib/market";
+import { loadMarketsShared, toUsd } from "@/lib/market";
 import { usePoll } from "@/lib/usePoll";
 import { Rise } from "./motion";
 
 /** Live pools as list rows: serif name, tags, figures right (§5.8). */
 export function Pools() {
-  const { data, error } = usePoll("markets", loadMarkets, 30_000);
+  const { data, error } = usePoll("markets", loadMarketsShared, 30_000);
 
   return (
     <section id="pools" className="mx-auto max-w-[1440px] scroll-mt-16 px-4 py-28 md:px-12 md:py-40">
       <h2 className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-        <Rise text="The pools," italic="live on testnet" />
+        <Rise text="Live pools on ME Hub testnet" />
       </h2>
       <div className="mt-14 border-t border-ink">
         {data === null && (

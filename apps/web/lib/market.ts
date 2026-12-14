@@ -22,6 +22,14 @@ function noPrice(e: Error): null {
   throw e;
 }
 
+let shared: { at: number; markets: Promise<Market[]> } | null = null;
+
+/** loadMarkets, shared for 10 s, so several components polling it on one page make one request. */
+export function loadMarketsShared(): Promise<Market[]> {
+  if (!shared || Date.now() - shared.at > 10_000) shared = { at: Date.now(), markets: loadMarkets() };
+  return shared.markets;
+}
+
 /** Base units → USD, or null without a price. For display and pre-checks only. */
 export const toUsd = (m: Market, amount: bigint | string) =>
   m.price === null ? null : (Number(BigInt(amount)) / 10 ** m.asset.decimals) * m.price;

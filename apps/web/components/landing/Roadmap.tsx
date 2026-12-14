@@ -14,11 +14,12 @@ export function Roadmap() {
     <section id="roadmap" className="scroll-mt-16 pb-28 md:pb-40">
       <div className="mx-auto max-w-[1440px] px-4 md:px-12">
         <h2 className="max-w-4xl font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-          <Rise text="Assets travel to ME Hub." italic="Identity stays where it lives" />
+          <Rise text="What comes after testnet" />
         </h2>
         <Reveal delay={0.15}>
           <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-ink-2">
-            Borrowing needs the ME ID in the same transaction, so the lending engine stays on ME Hub and liquidity comes to it.
+            Borrowing reads the ME ID in the same transaction, so the lending engine stays on ME Hub. Assets from other chains
+            come to it over MBC.
           </p>
         </Reveal>
       </div>

@@ -31,7 +31,7 @@ export function Roots() {
       <div className="relative mx-auto max-w-[1440px] px-4 md:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-            <Rise text="Repay cleanly and" italic="your Roots grow" />
+            <Rise text="Repay cleanly and your Roots grow" />
           </h2>
           <Reveal delay={0.15}>
             <p className="mx-auto mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-2">
