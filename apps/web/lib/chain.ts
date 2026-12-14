@@ -85,6 +85,8 @@ export const marketParams = async () =>
   (await query<{ params: MarketParams }>(CONTRACTS.market, { config: {} })).params;
 export const users = (start_after?: string) =>
   query<string[]>(CONTRACTS.market, { users: { start_after, limit: 30 } });
+export const latestHeight = async () =>
+  Number((await get<{ block: { header: { height: string } } }>("/cosmos/base/tendermint/v1beta1/blocks/latest")).block.header.height);
 export const nextClaim = (address: string) => query<number>(CONTRACTS.faucet, { next_claim: { address } });
 
 /** Wallet balance of one asset, in base units. */

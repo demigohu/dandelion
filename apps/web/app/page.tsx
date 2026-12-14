@@ -1,27 +1,33 @@
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { Limits } from "@/components/landing/Limits";
-import { LiveMarkets } from "@/components/landing/LiveMarkets";
+import { Liquidation } from "@/components/landing/Liquidation";
 import { Nav } from "@/components/landing/Nav";
-import { Problem } from "@/components/landing/Problem";
+import { PinnedCta } from "@/components/landing/PinnedCta";
+import { Pools } from "@/components/landing/Pools";
+import { Preloader } from "@/components/landing/Preloader";
 import { Roadmap } from "@/components/landing/Roadmap";
 import { Roots } from "@/components/landing/Roots";
-import { Safety } from "@/components/landing/Safety";
+import { Statement } from "@/components/landing/Statement";
+import { Tiers } from "@/components/landing/Tiers";
 
 export default function Home() {
   return (
     <>
+      <Preloader />
       <Nav />
       <main>
         <Hero />
-        <Problem />
+        <Statement />
         <Limits />
+        <Tiers />
         <Roots />
-        <Safety />
-        <LiveMarkets />
+        <Liquidation />
+        <Pools />
         <Roadmap />
       </main>
       <Footer />
+      <PinnedCta />
     </>
   );
 }

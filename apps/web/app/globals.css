@@ -1,50 +1,49 @@
 @import "tailwindcss";
 
-/* Night Meadow: one dark theme for the whole site.
-   Surfaces are near-neutral with a faint moss tint; the colour lives in the flower and in pollen,
-   the single accent. Radius rule: buttons are pills, cards 16px, inputs 12px, small chips 8px. */
+/* Herbarium: one light theme for the whole site (docs/DESIGN.md §3).
+   Paper and ink are the chrome; pollen is the single accent; health colours mean state only.
+   Radius: buttons and tags are pills, panels and cards 16px, inputs and small parts 8px. */
 @theme {
-  --color-night: #070c0a;
-  --color-night-2: #0b110e;
-  --color-meadow: #131b17;
-  --color-seed: #f1ecdf;
-  --color-mist: #a3b3a9;
-  --color-dim: #7f8c84;
-  --color-pollen: #e6bf55;
-  --color-hair: rgb(241 236 223 / 0.09);
+  --color-paper: #f6efe4;
+  --color-paper-2: #efe6d7;
+  --color-ink: #1f2e26;
+  --color-ink-2: #4b5a51;
+  --color-ink-3: #616c65;
+  --color-forest: #2f4a3b;
+  --color-forest-deep: #1b2a22;
+  --color-pollen: #c9962c;
+  --color-seed: #fbf8f1;
+  --color-hair: rgb(31 46 38 / 0.12);
 
-  /* Semantic state only, never decoration. */
-  --color-good: #8fd1a8;
-  --color-caution: #e3b35a;
-  --color-danger: #e7745e;
+  --color-good: #3f7d58;
+  --color-caution: #b27a12;
+  --color-danger: #b4473a;
 
-  --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-playfair), "Bodoni 72", Georgia, serif;
   --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
 
-  /* One easing curve and short durations everywhere. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 160ms;
 }
 
 html {
-  color-scheme: dark;
-  background: var(--color-night);
-  color: var(--color-seed);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--color-night);
+  background: var(--color-paper);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: rgb(230 191 85 / 0.35);
+  background: rgb(201 150 44 / 0.3);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-pollen);
+  outline: 2px solid var(--color-forest);
   outline-offset: 2px;
 }
 
@@ -52,16 +51,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Buttons. Primary is the one pollen action per view; quiet is everything else. */
+/* Small uppercase sans used for nav, tags, eyebrows and column heads. */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Buttons ----------------------------------------------------------------- */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   height: 2.75rem;
   padding-inline: 1.25rem;
   border-radius: 9999px;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   transition-property: color, background-color, border-color, opacity, transform;
   &:active:not(:disabled) {
@@ -69,37 +78,113 @@ body {
   }
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    opacity: 0.45;
   }
 }
+/* The one forest action per view, with the inner frame from the reference (§3 Components). */
 @utility btn-primary {
-  background: var(--color-pollen);
-  color: var(--color-night);
+  position: relative;
+  background: var(--color-forest);
+  color: var(--color-seed);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgb(251 248 241 / 0.55);
+    border-radius: inherit;
+    pointer-events: none;
+  }
   &:hover:not(:disabled) {
-    background: #edcb6c;
+    background: var(--color-forest-deep);
+  }
+}
+@utility btn-outline {
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  &:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 }
 @utility btn-quiet {
-  border: 1px solid var(--color-hair);
-  background: var(--color-meadow);
-  color: var(--color-seed);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
   &:hover:not(:disabled) {
-    border-color: rgb(241 236 223 / 0.18);
+    background: rgb(31 46 38 / 0.1);
   }
 }
 @utility btn-sm {
-  height: 2rem;
-  padding-inline: 0.875rem;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  @media (width < 48rem) {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
 }
 
-/* Hero copy rises in once on load. */
+/* Engraved card: paper, 16px radius, an inner 1px frame inset 8px. */
+@utility engraved {
+  position: relative;
+  border-radius: 1rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-hair);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--color-hair);
+    border-radius: 0.5rem;
+    pointer-events: none;
+  }
+}
+
+/* Line art drawn as a mask so it takes the token colour (§6). Set --art to the file URL. */
+@utility art {
+  background-color: currentColor;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+
+/* The art "draws in": a soft gradient mask sweeps across once (§4). */
+@keyframes draw-in {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+@utility draw-in {
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
+  animation: draw-in 2200ms var(--ease-out) 1000ms both;
+}
+
+/* Hero copy rises in once, after the preloader lifts. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
-.hero-rise {
-  animation: rise 600ms var(--ease-out) both;
+.hero-in {
+  animation: rise 900ms var(--ease-out) both;
+  /* Waits for the preloader; --d staggers the lines. */
+  animation-delay: calc(1100ms + var(--d, 0ms));
 }
+
+/* Preloader: a forest field that lifts away once. */
+@keyframes lift {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+.preloader {
+  animation: lift 700ms var(--ease-out) 900ms both;
+}
+
+/* After the first lift in this tab, no cover and no wait. */
+.seen .preloader { display: none; }
+.seen .hero-in { animation-delay: var(--d, 0ms); }
+.seen .draw-in { animation-delay: 0ms; }
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise { animation: none; }
+  .draw-in { animation: none; -webkit-mask: none; mask: none; }
+  .preloader { display: none; }
+  .hero-in { animation: none; }
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { marketParams, position, users, type Position } from "@/lib/chain";
 import { assetOf } from "@/lib/config";
 import { formatUnits, parseUnits, shortAddress, unitsToInput, usd } from "@/lib/format";
 import { usePoll } from "@/lib/usePoll";
 import { sendToMarket } from "@/lib/wallet";
-import { hfText } from "./PositionSummary";
+import { hfText } from "@/lib/health";
+import { Empty, HeaderBand, TableBox, row, td, tdNum, th, thNum, wide } from "./ui";
 import { useApp } from "./state";
 
 type Unhealthy = { address: string; position: Position; hf: number };
@@ -29,53 +30,66 @@ export function Liquidations() {
   const [target, setTarget] = useState<string | null>(null);
 
   return (
-    <section>
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-3xl font-medium tracking-[-0.01em]">Liquidations</h2>
-        {data && data.length > 0 && (
-          <span className="font-mono text-sm text-dim">
-            {data.length} {data.length === 1 ? "position" : "positions"} below 1.0
-          </span>
-        )}
+    <>
+      <HeaderBand
+        title="Liquidations"
+        line="Repay part of a debt below health 1.0 and receive that much collateral plus the asset's bonus. No ME ID needed."
+        figures={data ? [{ label: "Below 1.0", value: `${data.length} ${data.length === 1 ? "position" : "positions"}`, tone: data.length ? "text-danger" : "" }] : []}
+      />
+      <div className="mx-auto max-w-[1440px] px-4 py-8 md:px-8">
+        <section className="overflow-hidden rounded-2xl border border-hair">
+          {data === null ? (
+            <Empty>{error ? `Positions did not load (${error}). Retrying` : "Checking positions"}</Empty>
+          ) : data.length === 0 ? (
+            <Empty>Every position is above health 1.0 right now</Empty>
+          ) : (
+            <TableBox min={720}>
+              <thead>
+                <tr>
+                  <th className={th}>Borrower</th>
+                  <th className={thNum}>Health</th>
+                  <th className={`${thNum} ${wide}`}>Debt</th>
+                  <th className={`${thNum} ${wide}`}>Collateral</th>
+                  <th className={th}><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((u) => (
+                  <Fragment key={u.address}>
+                    <tr className={row}>
+                      <td className={`${td} font-mono`} title={u.address}>
+                        {shortAddress(u.address)}
+                        <span className="block text-xs text-ink-3 md:hidden">Debt {usd(u.position.valuation!.debt_usd)}</span>
+                      </td>
+                      <td className={`${tdNum} text-danger`}>{hfText(u.hf)}</td>
+                      <td className={`${tdNum} ${wide}`}>{usd(u.position.valuation!.debt_usd)}</td>
+                      <td className={`${tdNum} ${wide}`}>{usd(u.position.valuation!.collateral_usd)}</td>
+                      <td className={`${td} text-right`}>
+                        <button
+                          type="button"
+                          onClick={() => setTarget(target === u.address ? null : u.address)}
+                          aria-expanded={target === u.address}
+                          className="btn btn-sm btn-outline"
+                        >
+                          Liquidate
+                        </button>
+                      </td>
+                    </tr>
+                    {target === u.address && (
+                      <tr className="bg-paper-2">
+                        <td colSpan={5} className="px-5 pb-5 whitespace-normal">
+                          <LiquidateForm user={u} onDone={() => setTarget(null)} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </TableBox>
+          )}
+        </section>
       </div>
-      <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-mist">
-        Anyone can repay part of a debt below health 1.0 and receive that much collateral plus the asset&apos;s bonus.
-        You need no ME ID for it.
-      </p>
-      <div className="mt-4 rounded-2xl border border-hair">
-        {data === null ? (
-          <p className="p-5 text-sm text-mist">{error ? `Positions did not load (${error}). Retrying` : "Checking positions"}</p>
-        ) : data.length === 0 ? (
-          <p className="p-5 text-sm text-mist">Every position is above health 1.0 right now</p>
-        ) : (
-          <ul className="divide-y divide-hair">
-            {data.map((u) => (
-              <li key={u.address} className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-sm" title={u.address}>
-                      {shortAddress(u.address)}
-                    </p>
-                    <p className="font-mono text-xs text-mist">
-                      Health <span className="text-danger">{hfText(u.hf)}</span> · debt {usd(u.position.valuation!.debt_usd)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTarget(target === u.address ? null : u.address)}
-                    aria-expanded={target === u.address}
-                    className="btn btn-quiet btn-sm text-danger"
-                  >
-                    Liquidate
-                  </button>
-                </div>
-                {target === u.address && <LiquidateForm user={u} onDone={() => setTarget(null)} />}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
+    </>
   );
 }
 
@@ -91,7 +105,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
   const debtMarket = markets?.find((m) => m.asset.key === debtKey);
   const collMarket = markets?.find((m) => m.asset.key === collKey);
   const debt = BigInt(debts.find((r) => assetOf(r.asset)?.key === debtKey)?.borrowed ?? 0);
-  if (!address) return <p className="mt-4 text-sm text-mist">Connect a wallet to liquidate</p>;
+  if (!address) return <p className="mt-4 text-sm text-ink-3">Connect a wallet to liquidate</p>;
   if (!debtMarket || !collMarket || !params) return null;
 
   // Same rule as the market (§6.6): all of the debt below `full_close_hf` or when the position is
@@ -116,10 +130,10 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
     if (ok) onDone();
   };
 
-  const select = "rounded-xl border border-hair bg-night px-3 py-2 text-sm";
+  const select = "rounded-lg border border-hair bg-paper px-3 py-2 text-sm";
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 rounded-xl border border-hair bg-meadow p-4 sm:grid-cols-2">
-      <label className="grid gap-2 text-sm text-mist">
+    <form onSubmit={submit} className="mt-4 grid gap-4 rounded-xl border border-hair bg-paper p-4 sm:grid-cols-2">
+      <label className="grid gap-2 text-sm text-ink-3">
         Repay their
         <select value={debtKey} onChange={(e) => setDebtKey(e.target.value)} className={select}>
           {debts.map((r) => {
@@ -128,7 +142,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
           })}
         </select>
       </label>
-      <label className="grid gap-2 text-sm text-mist">
+      <label className="grid gap-2 text-sm text-ink-3">
         Receive their
         <select value={collKey} onChange={(e) => setCollKey(e.target.value)} className={select}>
           {collaterals.map((r) => {
@@ -138,10 +152,10 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
         </select>
       </label>
       <div className="grid gap-2 sm:col-span-2">
-        <label htmlFor="liq-amount" className="text-sm text-mist">
+        <label htmlFor="liq-amount" className="text-sm text-ink-3">
           Amount to repay
         </label>
-        <div className="flex items-center gap-2 rounded-xl border border-hair bg-night px-4 focus-within:border-pollen">
+        <div className="flex items-center gap-2 rounded-lg border border-hair bg-paper px-4 focus-within:border-ink">
           <input
             id="liq-amount"
             inputMode="decimal"
@@ -160,7 +174,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
             Max
           </button>
         </div>
-        <p id="liq-help" className={`text-xs ${tooMuch ? "text-danger" : "text-mist"}`}>
+        <p id="liq-help" className={`text-xs ${tooMuch ? "text-danger" : "text-ink-3"}`}>
           {tooMuch
             ? `Your wallet holds ${formatUnits(wallet, debtMarket.asset.decimals)} ${debtMarket.asset.symbol}`
             : `You can repay up to ${formatUnits(maxRepay, debtMarket.asset.decimals)} ${debtMarket.asset.symbol} now`}
@@ -169,7 +183,7 @@ function LiquidateForm({ user, onDone }: { user: Unhealthy; onDone(): void }) {
       <button
         type="submit"
         disabled={busy || !amount || tooMuch}
-        className="btn bg-danger text-night sm:col-span-2"
+        className="btn bg-danger text-seed sm:col-span-2"
       >
         Liquidate
       </button>

@@ -12,12 +12,11 @@ const wait = (s: number) => {
   return h > 0 ? `${h} h ${m} min` : m > 0 ? `${m} min` : `${s} s`;
 };
 
-export function Faucet() {
-  const { address, run, tx, mode, fixture } = useApp();
-  const next = usePoll(address && `${address}:${mode ?? "chain"}`, async () => fixture?.nextClaim ?? nextClaim(address!), 60_000);
+/** Claims 1,000 testUSD and 0.05 testBTC; shows the wait until the next claim. */
+export function FaucetButton({ address }: { address: string }) {
+  const { run, tx, mode, fixture } = useApp();
+  const next = usePoll(`${address}:${mode ?? "chain"}`, async () => fixture?.nextClaim ?? nextClaim(address), 60_000);
   const now = useNow();
-  if (!address) return null;
-
   const left = next.data === null || now === 0 ? null : next.data - now;
   const busy = tx?.phase === "wallet" || tx?.phase === "block";
 
@@ -27,14 +26,14 @@ export function Faucet() {
   };
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-hair px-5 py-4">
-      <div className="min-w-0">
-        <h2 className="font-medium">Test tokens</h2>
-        <p className="mt-1 text-sm text-mist">1,000 testUSD and 0.05 testBTC every 24 hours. Gas MEC comes from the ME Hub faucet.</p>
-      </div>
-      <button type="button" onClick={claim} disabled={left === null || left > 0 || busy} className="btn btn-quiet">
-        {left === null ? "Checking" : left > 0 ? `Next claim in ${wait(left)}` : "Claim test tokens"}
-      </button>
-    </section>
+    <button
+      type="button"
+      onClick={claim}
+      disabled={left === null || left > 0 || busy}
+      title="1,000 testUSD and 0.05 testBTC every 24 hours. Gas MEC comes from the ME Hub faucet."
+      className="btn btn-sm btn-quiet"
+    >
+      {left === null ? "Test tokens" : left > 0 ? `Test tokens in ${wait(left)}` : "Claim test tokens"}
+    </button>
   );
 }

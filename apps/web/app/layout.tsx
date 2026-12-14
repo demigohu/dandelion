@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Hanken_Grotesk, IBM_Plex_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "700"],
   style: ["normal", "italic"],
 });
 
@@ -23,12 +23,21 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "Dandelion",
-  description: "Identity-powered lending on Meta Earth. Borrow against MEC with limits set by your ME ID.",
+  description: "Identity-powered lending on Meta Earth. Lend and borrow on ME Hub, with limits set by your ME ID.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${hanken.variable} ${plexMono.variable} antialiased`}>
+    // suppressHydrationWarning: the inline script below may add the `seen` class before React hydrates.
+    <html lang="en" className={`${playfair.variable} ${hanken.variable} ${plexMono.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* The preloader plays once per tab: on a repeat load, or once it has lifted, `seen` skips it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=document.documentElement;if(sessionStorage.getItem("dl-seen"))d.classList.add("seen");sessionStorage.setItem("dl-seen","1");setTimeout(function(){d.classList.add("seen")},1700)}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
