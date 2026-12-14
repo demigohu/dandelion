@@ -28,7 +28,8 @@ function reserve(asset: (typeof ASSETS)[number], o: {
       status: o.status ?? "active",
       params: {
         borrow_enabled: true, max_ltv: "0.75", liquidation_threshold: "0.82", liquidation_bonus: "0.045",
-        supply_cap: null, borrow_cap: null, debt_ceiling_usd: null, borrowable_in_isolation: true, ...o.params,
+        supply_cap: null, borrow_cap: null, debt_ceiling_usd: null, borrowable_in_isolation: true, reserve_factor: "0.1",
+        rate_model: { base: "0", slope1: "0.04", slope2: "0.6", optimal_utilization: "0.9" }, ...o.params,
       },
     },
     state: {

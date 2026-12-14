@@ -12,7 +12,8 @@ const reserve = (o: Partial<Reserve["config"]["params"]>, cash = "1000000000000"
     status: "active",
     params: {
       borrow_enabled: true, max_ltv: "0.75", liquidation_threshold: "0.82", liquidation_bonus: "0.045",
-      supply_cap: null, borrow_cap: null, debt_ceiling_usd: null, borrowable_in_isolation: true, ...o,
+      supply_cap: null, borrow_cap: null, debt_ceiling_usd: null, borrowable_in_isolation: true, reserve_factor: "0.1",
+      rate_model: { base: "0", slope1: "0.04", slope2: "0.6", optimal_utilization: "0.9" }, ...o,
     },
   },
   state: { liquidity_rate: "0", borrow_rate: "0", cash, isolation_debt_usd: "0", total_deficit_covered: "0", total_deficit_socialized: "0" },
@@ -88,4 +89,12 @@ test("a held asset without a price blocks borrowing and debt-backed withdrawals,
   assert.ok("blocked" in limit("withdraw", paused, hs, ctx));
   assert.ok("max" in limit("supply", usd, hs, ctx));
   assert.ok("max" in limit("repay", usd, hs, ctx));
+});
+
+test("lenders' rate at target follows the curve and the treasury share", async () => {
+  const { lendRateAtTarget } = await import("./rates.ts");
+  // testUSD on testnet: 4% borrow rate at 90% lent out, 10% to the treasury.
+  const r = lendRateAtTarget(usd);
+  assert.equal(r.utilization, 0.9);
+  assert.ok(Math.abs(r.rate - 0.0324) < 1e-12);
 });

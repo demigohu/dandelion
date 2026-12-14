@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LendRates } from "./LendRates";
 import { Reveal } from "./motion";
 
 /** Two readers, two doors: lenders need no ME ID, borrowers are where identity matters (§5.4). */
@@ -12,7 +13,8 @@ export function Paths() {
           Supply testUSD or testBTC to a shared pool. Borrowers pay interest on what they take, and lenders receive it after a
           10 to 20% treasury share. Flash loans add a fee on top.
         </p>
-        <p className="mt-4 leading-relaxed text-ink-2">
+        <LendRates />
+        <p className="mt-6 leading-relaxed text-ink-2">
           You need no ME ID to lend, and you can withdraw whatever cash the pool holds.
         </p>
         <p className="mb-10 mt-4 text-sm leading-relaxed text-ink-3">

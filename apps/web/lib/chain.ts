@@ -18,6 +18,8 @@ export type Reserve = {
       borrow_cap: string | null;
       debt_ceiling_usd: string | null;
       borrowable_in_isolation: boolean;
+      reserve_factor: string;
+      rate_model: { base: string; slope1: string; slope2: string; optimal_utilization: string };
     };
   };
   state: {
