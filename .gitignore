@@ -14,3 +14,9 @@ apps/web/public/model/*.glb
 
 # Browser-check artefacts from playwright-cli
 .playwright-cli/
+
+# Third-party reference screenshots (may show personal wallet data); keep local only
+docs/ref/
+
+# Raw GPT-image sources for the line art; the converted files live in apps/web/public/art/
+/art/*.png
