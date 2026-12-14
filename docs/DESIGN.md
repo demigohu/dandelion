@@ -157,7 +157,7 @@ Read from screenshots of app.aave.com in `docs/ref/aave/` (dashboard, markets, s
 
 ### Dandelion app layout
 
-- **Top bar.** Wordmark (Playfair 24px) left, tabs Dashboard / Markets / Liquidations / Faucet as 14px uppercase sans with a 2px ink underline on the active tab, then the network tag, the address pill and Disconnect. Height 64px, paper background, hairline below.
+- **Top bar.** Wordmark (Playfair 24px) left, tabs Dashboard / Markets / Liquidations as 14px uppercase sans with a 2px ink underline on the active tab, then the network tag and the address as one button. Its menu holds the full address with Copy, the test-token faucet with its countdown, and Disconnect. A reload reconnects silently while the wallet still grants the site. Height 64px, paper background, hairline below.
 - **Header band** (`paper-2`, full width). Left: "Dashboard" in Playfair 40px and one line under it ("Testnet pools on ME Hub. Test assets have no value"). Right: figures in a row: Net worth, Health factor (coloured by state), Borrow limit used, Your tier. Labels 12px uppercase muted, figures 28px Plex Mono.
 - **Identity strip.** Directly under the header band: the ME ID card turned horizontal: tier name in Playfair, KYC level, the Roots meter, identity debt used out of the limit, and the next step. This is the one place where the app is visibly not Aave.
 - **Dashboard grid.** Same 2x2 as Aave: Your supplies | Your borrows, then Assets to supply | Assets to borrow. Panels are paper cards, 16px radius, hairline border, header row 64px, table rows 56px.
@@ -168,7 +168,7 @@ Read from screenshots of app.aave.com in `docs/ref/aave/` (dashboard, markets, s
   - Empty states are single muted lines, as in Aave.
 - **Markets tab.** Header figures: total supplied, total borrowed, treasury, bad debt written off. Search left, "In wallet" toggle right. One wide table: asset (symbol over name), total supplied (units over USD), supply APY, total borrowed, borrow APY, available liquidity, max LTV for your tier, Details. The oracle price and its age live on the details view, not in the table.
 - **Liquidations tab.** Same table pattern: address, health (danger colour, floored to 2 decimals), debt, collateral, Liquidate.
-- **Faucet tab** or a quiet button in the bar that opens a small dialog with the countdown.
+- **Faucet** lives in the address menu: one row, "Claim test tokens" or the countdown.
 
 ### Dialogs (supply, withdraw, borrow, repay, liquidate)
 

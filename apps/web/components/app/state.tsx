@@ -8,7 +8,7 @@ import { holdings, totals, type Action, type Holding, type Totals } from "@/lib/
 import { FIXTURE_ADDRESS, fixture, type DataMode, type Fixture } from "@/lib/fixtures";
 import { useDataMode } from "@/lib/useDataMode";
 import { usePoll } from "@/lib/usePoll";
-import { bridge, connect as connectWallet, disconnect as disconnectWallet, type Sent } from "@/lib/wallet";
+import { bridge, connect as connectWallet, disconnect as disconnectWallet, restore, type Sent } from "@/lib/wallet";
 
 export type Tx = { label: string; phase: "wallet" | "block" | "done" | "error"; hash?: string; message?: string };
 
@@ -42,8 +42,21 @@ type AppState = {
 const Ctx = createContext<AppState | null>(null);
 export const useApp = () => useContext(Ctx)!;
 
+// The last connected address, so a reload reconnects without a wallet popup.
+const SAVED = "dl-wallet";
+const remember = (a: string | null) => {
+  try {
+    if (a) localStorage.setItem(SAVED, a);
+    else localStorage.removeItem(SAVED);
+  } catch {}
+};
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [wallet, setAddress] = useState<string | null>(null);
+  const [wallet, setWallet] = useState<string | null>(null);
+  const setAddress = useCallback((a: string | null) => {
+    remember(a);
+    setWallet(a);
+  }, []);
   const mode = useDataMode();
   // The NODE_ENV check folds to false in production builds, so the fixtures are dropped from the bundle.
   const fx = useMemo(() => (process.env.NODE_ENV !== "production" && mode ? fixture(mode) : null), [mode]);
@@ -69,6 +82,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (marketsLoaded && address) reloadAccount();
   }, [marketsLoaded, address, reloadAccount]);
 
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(SAVED);
+    } catch {}
+    if (!saved) return;
+    // A wallet that revoked this site answers "not authorized", so the address is forgotten.
+    restore(saved).then(setAddress, () => {});
+  }, [setAddress]);
+
   // Follow account switches inside the wallet.
   useEffect(() => {
     const w = bridge();
@@ -80,7 +103,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     w.on("accountsChanged", onChange);
     return () => w.off("accountsChanged", onChange);
-  }, [wallet]);
+  }, [wallet, setAddress]);
 
   const connect = useCallback(async () => {
     setWalletError(null);
@@ -89,12 +112,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       setWalletError((e as Error).message);
     }
-  }, []);
+  }, [setAddress]);
 
   const disconnect = useCallback(() => {
     disconnectWallet()?.catch(() => {});
     setAddress(null);
-  }, []);
+  }, [setAddress]);
 
   const reloadMarkets = markets.reload;
   const reload = useCallback(() => {

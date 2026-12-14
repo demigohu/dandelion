@@ -6,6 +6,8 @@ import { waitForTx } from "./chain";
 type Bridge = {
   connect(params: string): Promise<{ status: string; addressList?: string[]; message?: string }>;
   disconnect(params: string): Promise<unknown>;
+  // Accounts this site may use, or `{ status: "error", message: "not authorized" }`; never opens a popup.
+  getAccount(params: string): Promise<{ addressList?: { address: string }[] }>;
   requestTransaction(params: string): Promise<{ txHash?: string; status?: string; message?: string }>;
   on(event: "accountsChanged", fn: (payload: unknown) => void): void;
   off(event: "accountsChanged", fn: (payload: unknown) => void): void;
@@ -25,6 +27,12 @@ export async function connect(): Promise<string> {
 }
 
 export const disconnect = () => bridge()?.disconnect(JSON.stringify({}));
+
+/** `saved` if the wallet still grants it to this site, else null. Used after a reload. */
+export async function restore(saved: string): Promise<string | null> {
+  const r = await bridge()?.getAccount(JSON.stringify({}));
+  return r?.addressList?.some((a) => a.address === saved) ? saved : null;
+}
 
 type Coin = { denom: string; amount: string };
 

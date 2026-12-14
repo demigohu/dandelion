@@ -10,7 +10,6 @@ import { useNow } from "@/lib/useNow";
 import { CONTRACTS } from "@/lib/config";
 import { execute } from "@/lib/wallet";
 import { RootsMeter } from "../RootsMeter";
-import { FaucetButton } from "./Faucet";
 import { AssetCell, Empty, HeaderBand, Panel, TableBox, ValuePair, row, td, tdNum, th, thNum, wide } from "./ui";
 import { useApp } from "./state";
 
@@ -262,7 +261,7 @@ function YourBorrows() {
 function AssetsToSupply() {
   const { address, markets, marketsError, spendable, open } = useApp();
   return (
-    <Panel title="Assets to supply" aside={address && <FaucetButton address={address} />}>
+    <Panel title="Assets to supply">
       {!markets ? (
         <Empty>{marketsError ? `ME Hub testnet is not answering (${marketsError}). Retrying` : "Loading markets"}</Empty>
       ) : (
