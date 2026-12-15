@@ -2,13 +2,13 @@
 
 Lending on ME Hub that knows who is borrowing.
 
-Dandelion is a pooled money market on Meta Earth's ME Hub (CosmWasm). Lenders supply assets to shared pools and earn interest. Borrowers post collateral and borrow from those pools, and every borrow reads the borrower's **ME ID** on-chain, in the same transaction, through the ME Hub DID module. The KYC level and repayment record of that ME ID set how much of their collateral a borrower can use.
+Dandelion is a lending market on Meta Earth's ME Hub where every borrower is a verified person. Each borrow reads the borrower's **ME ID** from the ME Hub DID module inside the same transaction, and that ME ID's KYC level and repayment record decide how much of their collateral they can borrow against. Lenders supply to shared pools and earn the interest borrowers pay. Lending needs no ME ID.
 
 Built by team **UnderGround** for the HARBOR Hackathon, Track 1 (On-chain Finance and Trading). Live on ME Hub testnet `mechain_400-1` at **[dandelionfi.fun](https://dandelionfi.fun)**. Test assets have no value and the contracts are not audited.
 
 ![Dandelion landing page](docs/img/landing.jpg)
 
-## Try it in two minutes
+## Try it on testnet
 
 1. Install the Meta Earth Wallet extension and open [dandelionfi.fun/app](https://dandelionfi.fun/app). Connect your ME Pass account; the app reads its ME ID from the chain and shows your tier.
 2. Open the address menu (top right) and claim test tokens: 1,000 testUSD and 0.05 testBTC. Gas is MEC from the ME Hub testnet faucet.
@@ -26,7 +26,7 @@ Built by team **UnderGround** for the HARBOR Hackathon, Track 1 (On-chain Financ
 
 ## How borrowing works
 
-Borrowing power works as in other pooled money markets: each collateral's value × that asset's max LTV. The borrower's tier sets how much of that LTV they get. There is no dollar cap per person; price risk is handled per asset through LTV, liquidation thresholds, supply and borrow caps, and isolation.
+Borrowing power works as in other pooled money markets: each collateral's value × that asset's max LTV. The borrower's tier sets how much of that LTV they get. There is no dollar cap per person. Dandelion handles price risk per asset, through LTV, liquidation thresholds, supply and borrow caps, and isolation.
 
 | Tier | Requirement | Share of each asset's LTV | MEC (max LTV 50%) | testBTC (70%) | testUSD (75%) |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Borrowing power works as in other pooled money markets: each collateral's value 
 | Bloom | `kycLevel` 2 or higher | 80% | 40% | 56% | 60% |
 | Puff | Bloom + 5 Roots + never liquidated | 100% | 50% | 70% | 75% |
 
-**Roots** is a repayment score from 0 to 5 stored per ME ID, not per wallet. A Root grows when the identity's debt returns to zero after a loan open for at least 7 days with a peak of 20 USD or more (2 minutes on testnet). A liquidation resets Roots to 0, closes Puff for good and pauses new Roots for 30 days (5 minutes on testnet). Because tier and Roots follow the identity, a fresh wallet earns nothing: it has no ME ID and cannot borrow.
+**Roots** is a repayment score from 0 to 5 stored per ME ID, not per wallet. A Root grows when the identity's debt returns to zero after a loan open for at least 7 days with a peak of 20 USD or more (2 minutes on testnet). A liquidation resets Roots to 0, closes Puff for good and pauses new Roots for 30 days (5 minutes on testnet). Tier and Roots follow the identity, so a fresh wallet starts with no ME ID, no Roots and no way to borrow.
 
 The liquidation threshold is the same for every tier, so a tier change never makes an open position liquidatable.
 
@@ -70,7 +70,7 @@ All of this runs in the borrow transaction itself. If any check fails, nothing m
 
 ## Safety
 
-- Interest follows utilization on a kinked rate curve per reserve. Share values come from interest indexes and internally tracked cash, never from token balances, so donating tokens cannot skew them. Every conversion rounds in the protocol's favour, with checked math throughout.
+- Interest follows utilization on a kinked rate curve per reserve. Share values come from interest indexes and internally tracked cash, never from token balances, so donating tokens cannot skew them. Every conversion rounds in the protocol's favor, with checked math throughout.
 - Liquidation below health 1.0: a liquidator repays up to 50% of a debt, or all of it below 0.95, and receives collateral plus the asset's bonus. A dust rule stops positions from being left too small to liquidate.
 - Bad debt is explicit: what the collateral cannot cover is paid from the treasury first, then shared equally across that reserve's lenders.
 - Oracle prices are bounded per update, expire when stale and can be paused. Positions that need a missing price cannot borrow or withdraw collateral.
