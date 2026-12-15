@@ -26,9 +26,13 @@ docs/ref/
 
 # Local hosting notes (server setup)
 docs/HOSTING.md
+docs/VIDEO.md
 
 # Private working docs (kept local; removed from tracking on 2026-12-15)
 docs/PRD.md
 docs/ARCHITECTURE.md
 docs/HACKATHON.md
 CLAUDE.md
+
+# Demo video project (Remotion, recordings, voice, renders): local only
+apps/video/
