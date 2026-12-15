@@ -4,7 +4,6 @@
 //   read -s DANDELION_MNEMONIC && export DANDELION_MNEMONIC && npm run deploy
 // After a change to a contract's stored state, redeploy everything fresh instead of migrating:
 //   DANDELION_FRESH=1 npm run deploy
-// Parameters follow docs/ARCHITECTURE.md §9.
 import { connect, deploy, execute, loadDeployments, once, sendMsg, upload } from "./lib.ts";
 
 const ctx = await connect();
@@ -28,7 +27,7 @@ const register = async (key: string, address: string) => {
   console.log(`registered ${key} (${r.transactionHash})`);
 };
 
-// Roots durations are shortened for the testnet demo (PRD §6.4): 2-minute cycles, 5-minute lockout.
+// Roots durations are shortened for the testnet demo: 2-minute cycles, 5-minute lockout.
 const identity = await deploy(ctx, d, "identity", await upload(ctx, d, "identity"), {
   address_provider: provider,
   tiers: {
@@ -64,7 +63,7 @@ const BTC = { cw20: { contract_addr: testBtc } };
 
 // Oracle: the deployer feeds prices. MEC is not listed anywhere yet; 0.10 is a labeled reference.
 // Testnet reference prices are static, so they stay valid for 30 days: judges must never meet a
-// stale price. Mainnet uses 24 h with a running feeder (ARCHITECTURE §9).
+// stale price. Mainnet uses 24 h with a running feeder.
 const oracle = await deploy(ctx, d, "oracle", await upload(ctx, d, "oracle"), { address_provider: provider });
 await register("oracle", oracle);
 await once(d, "oracle_feeders", () => execute(ctx, oracle, { set_feeders: { add: [me], remove: [] } }));
@@ -160,7 +159,7 @@ for (const reserve of reserves) {
   }
 }
 
-// Faucet: 1,000 testUSD and 0.05 testBTC per address per day (PRD §10).
+// Faucet: 1,000 testUSD and 0.05 testBTC per address per day.
 const faucet = await deploy(ctx, d, "faucet", await upload(ctx, d, "faucet"), {
   address_provider: provider,
   drops: [

@@ -1,5 +1,5 @@
 //! Random action sequences across lenders, borrowers, prices, time, liquidations and flash
-//! loans, checking ARCHITECTURE §11's invariants after every step. Failed actions are fine
+//! loans, checking the pool invariants below after every step. Failed actions are fine
 //! (most random ones are refused); a broken invariant is not.
 
 use cosmwasm_std::{to_json_binary, Decimal256, Uint128};

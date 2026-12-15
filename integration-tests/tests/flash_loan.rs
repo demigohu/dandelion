@@ -1,4 +1,4 @@
-//! Flash loans (ARCHITECTURE §7).
+//! Flash loans.
 
 use cosmwasm_std::{to_json_binary, Uint128};
 use cw20::Cw20ExecuteMsg;

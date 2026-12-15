@@ -1,4 +1,4 @@
-//! Testnet faucet (PRD §10).
+//! Testnet faucet.
 
 use cosmwasm_std::{Addr, Uint128};
 use cw20::Cw20ExecuteMsg;

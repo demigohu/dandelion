@@ -1,4 +1,4 @@
-//! Testnet faucet for testUSD / testBTC (PRD §10). It is the tokens' only minter, so the tokens'
+//! Testnet faucet for testUSD / testBTC. It is the tokens' only minter, so the tokens'
 //! mint caps bound total supply. Never deployed to mainnet.
 
 #[cfg(not(feature = "library"))]

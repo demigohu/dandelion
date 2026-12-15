@@ -1,4 +1,4 @@
-//! Interest accrual and rates for one reserve (ARCHITECTURE §6.1–6.3).
+//! Interest accrual and rates for one reserve.
 
 use cosmwasm_std::{Attribute, Decimal256, StdResult, Uint128};
 use dandelion_math::{accrue, from_scaled, liquidity_rate, utilization, Rounding};

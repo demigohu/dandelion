@@ -1,6 +1,6 @@
 import type { Tier } from "./chain";
 
-// Launch defaults of the identity contract (docs/PRD.md §6.3): each tier borrows a share of every
+// Launch defaults of the identity contract: each tier borrows a share of every
 // asset's max LTV. The app reads live values from the contract; the landing page explains with these.
 export const TIERS: { id: Tier; name: string; needs: string; multiplier: number }[] = [
   { id: "seed", name: "Seed", needs: "No ME ID, or an inactive one", multiplier: 0 },

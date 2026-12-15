@@ -1,7 +1,7 @@
 import { CONTRACTS, type Asset } from "./config";
 import { waitForTx } from "./chain";
 
-// window.meWallet from the Meta Earth Wallet extension (docs/ARCHITECTURE.md §10). Every
+// window.meWallet from the Meta Earth Wallet extension. Every
 // method takes ONE argument, a JSON string; anything else hangs until the bridge's 5 min timeout.
 type Bridge = {
   connect(params: string): Promise<{ status: string; addressList?: string[]; message?: string }>;

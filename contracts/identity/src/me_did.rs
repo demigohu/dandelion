@@ -1,4 +1,4 @@
-//! Reads an address's ME ID from the ME Hub DID module (ARCHITECTURE §5.3).
+//! Reads an address's ME ID from the ME Hub DID module.
 //! Checked against me-hub v2.0.20 and wasmd v0.43.0.
 
 use cosmwasm_schema::serde::Deserialize;

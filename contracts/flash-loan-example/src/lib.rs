@@ -1,4 +1,4 @@
-//! Reference flash-loan receiver for Dandelion (ARCHITECTURE §5.7).
+//! Reference flash-loan receiver for Dandelion.
 //! An integrator's version replaces `Behavior` with its own logic between borrowing and repaying.
 
 use cosmwasm_schema::cw_serde;

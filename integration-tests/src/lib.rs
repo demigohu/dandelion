@@ -130,7 +130,7 @@ pub fn mec() -> AssetInfo {
     }
 }
 
-/// Launch parameters from ARCHITECTURE §9.
+/// Launch parameters, as in scripts/deploy.ts.
 pub fn mec_params() -> ReserveParams {
     ReserveParams {
         borrow_enabled: false,

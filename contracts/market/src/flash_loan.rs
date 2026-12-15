@@ -1,4 +1,4 @@
-//! Flash loans (ARCHITECTURE §7). CosmWasm runs messages in order and reverts the whole
+//! Flash loans. CosmWasm runs messages in order and reverts the whole
 //! transaction if one fails, so lending, calling the receiver and checking repayment happen as
 //! three messages of one transaction.
 

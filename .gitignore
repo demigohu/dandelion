@@ -23,3 +23,12 @@ docs/ref/
 
 # Local editor settings (toolchain path is machine-specific)
 .vscode/
+
+# Local hosting notes (server setup)
+docs/HOSTING.md
+
+# Private working docs (kept local; removed from tracking on 2026-12-15)
+docs/PRD.md
+docs/ARCHITECTURE.md
+docs/HACKATHON.md
+CLAUDE.md

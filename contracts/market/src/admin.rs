@@ -1,4 +1,4 @@
-//! Listing and tuning reserves, roles, treasury withdrawals (ARCHITECTURE §5.4, §8).
+//! Listing and tuning reserves, roles, treasury withdrawals.
 
 use cosmwasm_std::{Addr, Decimal256, Deps, DepsMut, Env, Order, Response, Uint128};
 use cw20::{Cw20QueryMsg, TokenInfoResponse};
@@ -55,7 +55,7 @@ pub fn validate_reserve_params(p: &ReserveParams) -> Result<(), ContractError> {
     if !p.max_ltv.is_zero() && p.max_ltv >= p.liquidation_threshold {
         return Err(invalid("max_ltv must be below liquidation_threshold"));
     }
-    // Otherwise liquidating a position would leave it worse off (ARCHITECTURE §5.4).
+    // Otherwise liquidating a position would leave it worse off.
     if p.liquidation_threshold
         .checked_mul(one + p.liquidation_bonus)?
         >= one

@@ -4,11 +4,7 @@ Lending on ME Hub that knows who is borrowing.
 
 Dandelion is a pooled money market on Meta Earth's ME Hub (CosmWasm). Lenders supply assets to shared pools and earn interest. Borrowers post collateral and borrow from those pools, and every borrow reads the borrower's **ME ID** on-chain, in the same transaction, through the ME Hub DID module. The KYC level and repayment record of that ME ID set how much of their collateral a borrower can use.
 
-Built for the HARBOR Hackathon, Track 1 (On-chain Finance and Trading). Live on ME Hub testnet `mechain_400-1`. Test assets have no value and the contracts are not audited.
-
-- Product requirements: [`docs/PRD.md`](docs/PRD.md)
-- Technical design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- Hackathon notes and demo script: [`docs/HACKATHON.md`](docs/HACKATHON.md)
+Built for the HARBOR Hackathon, Track 1 (On-chain Finance and Trading). Live on ME Hub testnet `mechain_400-1` at **[dandelionfi.fun](https://dandelionfi.fun)**. Test assets have no value and the contracts are not audited.
 
 ## Who it is for
 

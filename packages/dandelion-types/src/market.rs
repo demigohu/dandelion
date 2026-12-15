@@ -6,7 +6,7 @@ use dandelion_math::RateModel;
 use crate::asset::AssetInfo;
 use crate::identity::ProfileResponse;
 
-/// Hard limit on listed reserves, so health checks stay bounded (ARCHITECTURE §1).
+/// Hard limit on listed reserves, so health checks stay bounded.
 pub const MAX_RESERVES: u8 = 16;
 
 #[cw_serde]

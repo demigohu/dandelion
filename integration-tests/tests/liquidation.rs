@@ -1,4 +1,4 @@
-//! Liquidation, close factor, dust and bad debt (ARCHITECTURE §6.6, PRD §7.4, §7.6).
+//! Liquidation, close factor, dust and bad debt.
 
 use cosmwasm_std::Uint128;
 use integration_tests::*;

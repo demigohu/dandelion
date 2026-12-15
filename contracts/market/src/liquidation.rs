@@ -1,4 +1,4 @@
-//! Liquidation and bad-debt handling (ARCHITECTURE §6.6, PRD §7.4, §7.6).
+//! Liquidation and bad-debt handling.
 
 use cosmwasm_std::{Addr, Attribute, Decimal256, DepsMut, Env, Response, Uint128};
 use dandelion_math::{amount_for_value, from_scaled, to_scaled, value_usd, Rounding};
@@ -83,7 +83,7 @@ pub fn liquidate(
     if seize.is_zero() || repay.is_zero() {
         return Err(ContractError::AmountTooSmall {});
     }
-    // Both sides left open must be worth liquidating later (ARCHITECTURE §6.6).
+    // Both sides left open must be worth liquidating later.
     let debt_left = value_usd(debt - repay, p_debt, d_debt)?;
     let coll_left = value_usd(coll_balance - seize, p_coll, d_coll)?;
     let both_open = !debt_left.is_zero() && !coll_left.is_zero();
@@ -206,7 +206,7 @@ fn reduce_isolation_debt(
 }
 
 /// Writes off every remaining debt of `user`: the treasury's shares in that reserve pay first,
-/// then lenders share the rest by a cut in the supply index (PRD §7.6).
+/// then lenders share the rest by a cut in the supply index.
 fn clear_deficit(
     storage: &mut dyn cosmwasm_std::Storage,
     user: &Addr,

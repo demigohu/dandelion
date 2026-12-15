@@ -1,12 +1,12 @@
 //! Fixed-point math shared by the market and the frontend's previews.
-//! Formulas follow docs/ARCHITECTURE.md §6. Every rounding choice favors the pool's solvency.
+//! Every rounding choice favors the pool's solvency.
 
 use cosmwasm_schema::cw_serde;
 use cosmwasm_std::{Decimal256, StdError, StdResult, Uint128, Uint256};
 
 pub const SECONDS_PER_YEAR: u64 = 31_536_000;
 
-/// Borrow rate curve with a kink at `optimal_utilization` (ARCHITECTURE §6.1). Rates are per year.
+/// Borrow rate curve with a kink at `optimal_utilization`. Rates are per year.
 #[cw_serde]
 pub struct RateModel {
     pub base: Decimal256,
@@ -67,7 +67,7 @@ pub struct Accrued {
     pub treasury_shares: Uint128,
 }
 
-/// Brings a reserve's indexes up to date (ARCHITECTURE §6.2).
+/// Brings a reserve's indexes up to date.
 /// Interest is rounded down before it is shared out, so lenders and treasury can never be
 /// credited more than borrowers owe: supply value ≤ cash + debt always holds.
 pub fn accrue(
@@ -116,8 +116,8 @@ pub enum Rounding {
     Up,
 }
 
-/// Token amount → scaled amount (shares or scaled debt). See ARCHITECTURE §6.3 for which way
-/// each action rounds.
+/// Token amount → scaled amount (shares or scaled debt). Callers pick the rounding that
+/// favors the pool.
 pub fn to_scaled(amount: Uint128, index: Decimal256, rounding: Rounding) -> StdResult<Uint128> {
     match rounding {
         Rounding::Down => div_floor(amount, index),
@@ -192,7 +192,7 @@ mod tests {
     }
 
     fn test_usd_model() -> RateModel {
-        // testUSD launch values (ARCHITECTURE §9).
+        // testUSD launch values.
         RateModel {
             base: Decimal256::zero(),
             slope1: dec("0.04"),

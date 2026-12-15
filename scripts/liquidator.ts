@@ -1,4 +1,4 @@
-// Liquidator bot (docs/ARCHITECTURE.md §6.6): pages the market's users and liquidates every position
+// Liquidator bot: pages the market's users and liquidates every position
 // below health 1.0. It repays the borrower's largest debt and takes their largest collateral; the
 // market caps the repay at the close factor and refunds the rest. Needs no ME ID, only the debt
 // asset in the wallet. Same mnemonic setup as deploy.ts:

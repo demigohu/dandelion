@@ -1,4 +1,4 @@
-// Client-side previews of the market's checks (docs/ARCHITECTURE.md §6.4–6.7), so the UI can
+// Client-side previews of the market's checks, so the UI can
 // say why an action is blocked before the wallet opens. The contract stays the authority;
 // these numbers use floats and a small safety margin.
 import type { Position, Profile } from "./chain";

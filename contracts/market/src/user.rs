@@ -1,4 +1,4 @@
-//! Supply, withdraw, borrow, repay and collateral switches (ARCHITECTURE §6.5, §6.5b, §6.7).
+//! Supply, withdraw, borrow, repay and collateral switches.
 
 use cosmwasm_std::{
     to_json_binary, Addr, Deps, DepsMut, Env, Response, StdResult, SubMsg, Uint128, WasmMsg,

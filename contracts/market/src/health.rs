@@ -1,4 +1,4 @@
-//! Values a position in USD and checks it against its limits (ARCHITECTURE §6.4).
+//! Values a position in USD and checks it against its limits.
 
 use std::collections::HashMap;
 

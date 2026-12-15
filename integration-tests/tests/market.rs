@@ -1,4 +1,4 @@
-//! Market flows across the full deployment (ARCHITECTURE §6, §11).
+//! Market flows across the full deployment.
 
 use cosmwasm_std::{coins, Uint128};
 use cw_multi_test::Executor;
