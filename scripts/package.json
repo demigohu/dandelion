@@ -5,7 +5,8 @@
   "scripts": {
     "deploy": "node deploy.ts",
     "check:identity": "node check-identity.ts",
-    "feed": "node feed-prices.ts"
+    "feed": "node feed-prices.ts",
+    "tune": "node tune-testusd.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.32.4",

@@ -479,7 +479,7 @@ FlashLoan { assets, receiver, msg }        (one transaction)
 | Borrow cap | — | 8,000,000 | 50 |
 | Debt ceiling | 50,000 USD (isolated) | — | — |
 | Borrowable in isolation | — | yes | no |
-| Rate model (base / slope1 / U\* / slope2) | — | 0 / 4% / 90% / 60% | 0 / 4% / 45% / 300% |
+| Rate model (base / slope1 / U\* / slope2) | — | 0 / 7% / 90% / 60% | 0 / 4% / 45% / 300% |
 
 ### Oracle
 | Asset | Source |

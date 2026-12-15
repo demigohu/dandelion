@@ -128,7 +128,7 @@ const reserves = [
       borrow_cap: "8000000000000",
       debt_ceiling_usd: null,
       borrowable_in_isolation: true,
-      rate_model: curve("0.04", "0.9", "0.6"),
+      rate_model: curve("0.07", "0.9", "0.6"),
     },
   },
   {
