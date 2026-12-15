@@ -39,6 +39,7 @@ All materials in English. Use the registered team name and the team leader's ME 
 3. **Lend and borrow** (60 s): lender supplies testUSD; borrower supplies MEC and borrows testUSD; APYs move with utilization.
 4. **Sybil resistance** (30 s): the borrower moves funds to a fresh wallet and tries again → no ME ID, borrowing blocked. A second ME ID needs a second verified person.
 5. **Liquidation** (45 s): lower the MEC reference price → health bar turns red → liquidator bot liquidates → treasury fee and Roots reset visible.
+   Borrow close to the limit against MEC first (health about 1.5). `npm run price -- MEC 0.05` drops health to about 0.75, `npm run liquidator -- --once` liquidates, and `npm run price -- MEC 0.10` restores the reference price. A price of 0.04 or lower leaves debt the collateral cannot cover, which shows the treasury paying the deficit.
 6. **Roots → Puff** (20 s): shortened testnet durations show Roots reaching 5/5 and the Puff upgrade.
 7. **Flash loan and architecture** (30 s): flash loan transaction on the explorer; contract diagram; roadmap.
 

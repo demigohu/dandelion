@@ -6,7 +6,9 @@
     "deploy": "node deploy.ts",
     "check:identity": "node check-identity.ts",
     "feed": "node feed-prices.ts",
-    "tune": "node tune-testusd.ts"
+    "tune": "node tune-testusd.ts",
+    "liquidator": "node liquidator.ts",
+    "price": "node set-price.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.32.4",
