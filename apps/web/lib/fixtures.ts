@@ -106,7 +106,7 @@ export function fixture(mode: DataMode): Fixture {
         ],
         valuation: {
           collateral_usd: "456.790123", debt_usd: "199.999999", health_factor: "1.37037", borrow_capacity_usd: "182.716049",
-          withdraw_capacity_usd: "228.395061", identity_debt_usd: "201.54",
+          withdraw_capacity_usd: "228.395061",
         },
         profile: profile({
           did: "9007199254740993123", active: true, kyc_level: 5, tier: "bloom", ltv_multiplier: "0.8",
@@ -127,7 +127,7 @@ export function fixture(mode: DataMode): Fixture {
       markets: calmMarkets(now),
       position: {
         reserves: [],
-        valuation: { collateral_usd: "0", debt_usd: "0", health_factor: null, borrow_capacity_usd: "0", withdraw_capacity_usd: "0", identity_debt_usd: "0" },
+        valuation: { collateral_usd: "0", debt_usd: "0", health_factor: null, borrow_capacity_usd: "0", withdraw_capacity_usd: "0" },
         profile: profile({}),
       },
       balances: { usd: 0n, btc: 0n, mec: 0n },
@@ -141,7 +141,7 @@ export function fixture(mode: DataMode): Fixture {
     markets: calmMarkets(now),
     position: {
       reserves: [{ asset: MEC.info, supplied: "100000000", borrowed: "0", collateral: true }],
-      valuation: { collateral_usd: "0.1", debt_usd: "0", health_factor: null, borrow_capacity_usd: "0.03", withdraw_capacity_usd: "0.05", identity_debt_usd: "0" },
+      valuation: { collateral_usd: "0.1", debt_usd: "0", health_factor: null, borrow_capacity_usd: "0.03", withdraw_capacity_usd: "0.05" },
       profile: profile({ did: "1", active: true, kyc_level: 1, tier: "sprout", ltv_multiplier: "0.6", roots: { score: 1 } }),
     },
     balances: { usd: 1_000_000n, btc: 1n, mec: 100_000_000n },
@@ -157,7 +157,7 @@ function unhealthyPosition(usdDebt: string, btcDebt: string, hf: string): Positi
       ...(btcDebt !== "0" ? [{ asset: BTC.info, supplied: "0", borrowed: btcDebt, collateral: false }] : []),
       { asset: MEC.info, supplied: "98765432109876", borrowed: "0", collateral: true },
     ],
-    valuation: { collateral_usd: "3654.32", debt_usd: (Number(usdDebt) / 1e6).toFixed(2), health_factor: hf, borrow_capacity_usd: "0", withdraw_capacity_usd: "0", identity_debt_usd: "0" },
+    valuation: { collateral_usd: "3654.32", debt_usd: (Number(usdDebt) / 1e6).toFixed(2), health_factor: hf, borrow_capacity_usd: "0", withdraw_capacity_usd: "0" },
     profile: null,
   };
 }

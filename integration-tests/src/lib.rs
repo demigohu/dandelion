@@ -30,6 +30,8 @@ pub const TREASURY: &str = "treasury";
 pub const LENDER: &str = "lender";
 /// kycLevel 2, ME ID "2".
 pub const BLOOM: &str = "bloom";
+/// A second address of BLOOM's ME ID "2".
+pub const BLOOM_ALT: &str = "bloom-alt";
 /// kycLevel 1, ME ID "1".
 pub const SPROUT: &str = "sprout";
 /// ME ID "3", inactive.
@@ -59,6 +61,10 @@ impl Default for DidMock {
         let records = HashMap::from([
             (
                 BLOOM.to_string(),
+                ("2", "DID_STATUS_ACTIVE", "KYC_LEVEL_TWO"),
+            ),
+            (
+                BLOOM_ALT.to_string(),
                 ("2", "DID_STATUS_ACTIVE", "KYC_LEVEL_TWO"),
             ),
             (
@@ -228,7 +234,7 @@ impl Suite {
             AppBuilder::new()
                 .with_stargate(DidMock::default())
                 .build(|router, _api, storage| {
-                    for user in [LENDER, BLOOM, SPROUT, INACTIVE, NOBODY] {
+                    for user in [LENDER, BLOOM, BLOOM_ALT, SPROUT, INACTIVE, NOBODY] {
                         let funds = coins(1_000_000 * MEC, "umec");
                         router
                             .bank

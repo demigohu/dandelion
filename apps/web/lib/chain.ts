@@ -58,7 +58,6 @@ export type Position = {
     health_factor: string | null;
     borrow_capacity_usd: string;
     withdraw_capacity_usd: string;
-    identity_debt_usd: string;
   } | null;
   profile: Profile | null;
 };

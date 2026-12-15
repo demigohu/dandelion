@@ -98,7 +98,7 @@ fn borrowing_needs_an_active_me_id_and_respects_tier_limits() {
     s.borrow(BLOOM, s.usd_asset(), 40 * USD).unwrap();
     let v = s.position(BLOOM).valuation.unwrap();
     assert_eq!(v.borrow_capacity_usd, dec("40"));
-    assert_eq!(v.identity_debt_usd, dec("40"));
+    assert_eq!(v.identity_debt_usd, Some(dec("40")));
 }
 
 #[test]

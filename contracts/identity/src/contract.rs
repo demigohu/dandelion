@@ -220,64 +220,10 @@ pub fn query(deps: Deps, _env: Env, msg: QueryMsg) -> Result<Binary, ContractErr
 pub fn migrate(deps: DepsMut, _env: Env, _msg: MigrateMsg) -> StdResult<Response> {
     // Rejects a different contract and any downgrade.
     let from = cw2::ensure_from_older_version(deps.storage, CONTRACT_NAME, CONTRACT_VERSION)?;
-    // 0.1 kept a per-identity debt limit in each tier; 0.2 drops it. A stored config in the old
-    // shape no longer loads (unknown fields are rejected), so rewrite it once.
-    if let Ok(old) = legacy::CONFIG.load(deps.storage) {
-        CONFIG.save(deps.storage, &old.into())?;
-    }
     Ok(Response::new()
         .add_attribute("action", "migrate")
         .add_attribute("from_version", from.to_string())
         .add_attribute("to_version", CONTRACT_VERSION))
-}
-
-/// The 0.1 config shape, kept only so `migrate` can read it.
-mod legacy {
-    use cosmwasm_schema::cw_serde;
-    use cosmwasm_std::{Addr, Decimal256};
-    use cw_storage_plus::Item;
-    use dandelion_types::identity::{Config, RootsParams, Tier, TierParams, Tiers};
-
-    #[cw_serde]
-    pub struct OldTier {
-        pub ltv_multiplier: Decimal256,
-        pub debt_limit_usd: Decimal256,
-    }
-
-    #[cw_serde]
-    pub struct OldTiers {
-        pub sprout: OldTier,
-        pub bloom: OldTier,
-        pub puff: OldTier,
-    }
-
-    #[cw_serde]
-    pub struct OldConfig {
-        pub address_provider: Addr,
-        pub tiers: OldTiers,
-        pub level_map: [Tier; 6],
-        pub roots: RootsParams,
-    }
-
-    pub const CONFIG: Item<OldConfig> = Item::new("config");
-
-    impl From<OldConfig> for Config {
-        fn from(o: OldConfig) -> Self {
-            let t = |x: OldTier| TierParams {
-                ltv_multiplier: x.ltv_multiplier,
-            };
-            Config {
-                address_provider: o.address_provider,
-                tiers: Tiers {
-                    sprout: t(o.tiers.sprout),
-                    bloom: t(o.tiers.bloom),
-                    puff: t(o.tiers.puff),
-                },
-                level_map: o.level_map,
-                roots: o.roots,
-            }
-        }
-    }
 }
 
 #[cfg(test)]
@@ -590,39 +536,6 @@ mod tests {
             Err(ContractError::Unauthorized {})
         );
         exec(&mut deps, "risk", START, update()).unwrap();
-    }
-
-    #[test]
-    fn migrate_rewrites_a_config_that_still_has_debt_limits() {
-        let mut deps = setup();
-        let current = CONFIG.load(&deps.storage).unwrap();
-        let old_tier = |p: &TierParams, limit: &str| legacy::OldTier {
-            ltv_multiplier: p.ltv_multiplier,
-            debt_limit_usd: dec(limit),
-        };
-        let old = legacy::OldConfig {
-            address_provider: current.address_provider.clone(),
-            tiers: legacy::OldTiers {
-                sprout: old_tier(&current.tiers.sprout, "50"),
-                bloom: old_tier(&current.tiers.bloom, "200"),
-                puff: old_tier(&current.tiers.puff, "500"),
-            },
-            level_map: current.level_map,
-            roots: current.roots.clone(),
-        };
-        legacy::CONFIG.save(&mut deps.storage, &old).unwrap();
-        cw2::set_contract_version(&mut deps.storage, CONTRACT_NAME, "0.1.0").unwrap();
-        assert!(
-            CONFIG.load(&deps.storage).is_err(),
-            "the old shape must not load as the new one"
-        );
-
-        migrate(deps.as_mut(), mock_env(), MigrateMsg {}).unwrap();
-        assert_eq!(CONFIG.load(&deps.storage).unwrap(), current);
-        // Running it again on the new shape changes nothing.
-        cw2::set_contract_version(&mut deps.storage, CONTRACT_NAME, "0.1.0").unwrap();
-        migrate(deps.as_mut(), mock_env(), MigrateMsg {}).unwrap();
-        assert_eq!(CONFIG.load(&deps.storage).unwrap(), current);
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Liquidation, close factor, dust and bad debt.
 
 use cosmwasm_std::Uint128;
+use dandelion_types::oracle as or;
 use integration_tests::*;
 use market::error::ContractError;
 
@@ -125,5 +126,44 @@ fn bad_debt_is_paid_by_the_treasury_first_then_shared_by_lenders() {
         "lenders share the rest"
     );
     assert_eq!(s.reserve(mec()).state.isolation_debt_usd, dec("0"));
+    s.assert_solvent();
+}
+
+#[test]
+fn another_address_of_the_same_me_id_cannot_block_a_liquidation() {
+    let mut s = Suite::new();
+    let (usd, btc) = (s.usd.clone(), s.btc.clone());
+    s.supply_token(LENDER, &usd, 10_000 * USD).unwrap();
+    s.supply_token(LENDER, &btc, 5 * BTC).unwrap();
+    // Address one of ME ID "2" owes testBTC; address two borrows testUSD against MEC.
+    s.supply_token(BLOOM, &usd, 1_000 * USD).unwrap();
+    s.borrow(BLOOM, s.btc_asset(), BTC / 1_000).unwrap();
+    s.supply_mec(BLOOM_ALT, 10_000 * MEC).unwrap();
+    s.borrow(BLOOM_ALT, s.usd_asset(), 300 * USD).unwrap();
+
+    // testBTC's price goes away. Address two needs no BTC price, so it still borrows and is
+    // still valued; only the identity-wide figure is unknown.
+    let o = s.oracle.clone();
+    s.exec(
+        GUARD,
+        &o,
+        &or::ExecuteMsg::Pause {
+            asset: s.btc_asset(),
+        },
+    )
+    .unwrap();
+    s.borrow(BLOOM_ALT, s.usd_asset(), 10 * USD).unwrap();
+    let v = s.position(BLOOM_ALT).valuation.unwrap();
+    assert_eq!(v.identity_debt_usd, None);
+
+    // MEC at $0.04: $400 × 60% / $310 = health 0.77, and the liquidation goes through.
+    s.force_price(mec(), "0.04");
+    s.liquidate_token(LENDER, &usd, 320 * USD, BLOOM_ALT, mec(), false)
+        .unwrap();
+    assert!(s
+        .position(BLOOM_ALT)
+        .reserves
+        .iter()
+        .all(|r| r.borrowed.is_zero()));
     s.assert_solvent();
 }

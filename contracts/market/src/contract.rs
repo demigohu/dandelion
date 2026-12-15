@@ -13,7 +13,7 @@ use dandelion_types::market::{
 use crate::admin;
 use crate::error::ContractError;
 use crate::flash_loan;
-use crate::health::{health, load_position, query_profile};
+use crate::health::{health, identity_debt_usd, load_position, query_profile};
 use crate::liquidation;
 use crate::state::{load_reserve, Reserve, ADDRESS_PROVIDER, FLASH_LOCK, PARAMS, RESERVES, USERS};
 use crate::user::{self, REPLY_IDENTITY};
@@ -239,14 +239,14 @@ fn user_position(
     let multiplier = profile
         .as_ref()
         .map_or(Decimal256::zero(), |p| p.ltv_multiplier);
-    let valuation = match health(deps, &user, now, &position) {
+    let valuation = match health(deps, &position) {
         Ok(h) => Some(Valuation {
             health_factor: h.health_factor()?,
             borrow_capacity_usd: h.withdraw_capacity_usd.checked_mul(multiplier)?,
             collateral_usd: h.collateral_usd,
             debt_usd: h.debt_usd,
             withdraw_capacity_usd: h.withdraw_capacity_usd,
-            identity_debt_usd: h.identity_debt_usd,
+            identity_debt_usd: identity_debt_usd(deps, &user, now, &h).ok(),
         }),
         Err(_) => None,
     };

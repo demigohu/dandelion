@@ -89,7 +89,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     if (!saved) return;
     setWallet(saved);
-    revoked(saved).then((gone) => gone && setAddress(null), () => {});
+    // The answer can come minutes later; by then the user may have connected another account.
+    revoked(saved).then(
+      (gone) =>
+        gone &&
+        setWallet((w) => {
+          if (w !== saved) return w;
+          remember(null);
+          return null;
+        }),
+      () => {},
+    );
   }, [setAddress]);
 
   // Follow account switches inside the wallet.

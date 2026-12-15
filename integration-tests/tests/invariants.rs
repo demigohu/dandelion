@@ -136,7 +136,11 @@ fn check(
             continue;
         };
         // I5: each test identity has one address, so its identity debt equals its debt.
-        assert_eq!(v.identity_debt_usd, v.debt_usd, "{user} after {action:?}");
+        assert_eq!(
+            v.identity_debt_usd,
+            Some(v.debt_usd),
+            "{user} after {action:?}"
+        );
     }
 
     // I4: a successful borrow never leaves debt above max-LTV capacity, and a successful

@@ -70,8 +70,6 @@ pub struct Health {
     pub liquidation_usd: Decimal256,
     /// Σ collateral × max LTV.
     pub withdraw_capacity_usd: Decimal256,
-    /// Debt of the user's ME ID across all its addresses.
-    pub identity_debt_usd: Decimal256,
     /// USD per whole token, by reserve key, for every asset valued above.
     pub prices: HashMap<String, Decimal256>,
 }
@@ -89,38 +87,14 @@ impl Health {
     }
 }
 
-pub fn health(
-    deps: Deps,
-    user: &Addr,
-    now: u64,
-    position: &[(Reserve, UserReserve)],
-) -> Result<Health, ContractError> {
-    // Identity debt may sit in reserves this address never touched.
-    let mut identity_debt: Vec<(Reserve, cosmwasm_std::Uint128)> = vec![];
-    if let Some(did) = ADDRESS_DID.may_load(deps.storage, user)? {
-        for item in DID_DEBT
-            .prefix(&did)
-            .range(deps.storage, None, None, Order::Ascending)
-        {
-            let (key, scaled) = item?;
-            let reserve = match position.iter().find(|(r, _)| r.key() == key) {
-                Some((r, _)) => r.clone(),
-                None => {
-                    let mut r = load_reserve(deps.storage, &key)?;
-                    r.accrue(now)?;
-                    r
-                }
-            };
-            identity_debt.push((reserve, scaled));
-        }
-    }
-
+pub fn health(deps: Deps, position: &[(Reserve, UserReserve)]) -> Result<Health, ContractError> {
+    // Only this address's own assets: another address of the same ME ID must never block its
+    // liquidation or withdrawal with a missing price.
     let mut assets: Vec<AssetInfo> = vec![];
     let needed = position
         .iter()
         .filter(|(r, e)| counts_as_collateral(r, e) || !e.debt_scaled.is_zero())
-        .map(|(r, _)| r)
-        .chain(identity_debt.iter().map(|(r, _)| r));
+        .map(|(r, _)| r);
     for r in needed {
         if !assets.contains(&r.config.asset) {
             assets.push(r.config.asset.clone());
@@ -141,7 +115,6 @@ pub fn health(
         debt_usd: Decimal256::zero(),
         liquidation_usd: Decimal256::zero(),
         withdraw_capacity_usd: Decimal256::zero(),
-        identity_debt_usd: Decimal256::zero(),
         prices: HashMap::new(),
     };
     for (r, e) in position {
@@ -162,12 +135,50 @@ pub fn health(
             h.debt_usd = h.debt_usd.checked_add(value)?;
         }
     }
-    for (r, scaled) in &identity_debt {
-        let value = value_usd(r.debt_of(*scaled)?, price(r)?, r.config.decimals)?;
-        h.identity_debt_usd = h.identity_debt_usd.checked_add(value)?;
-    }
     h.prices = prices;
     Ok(h)
+}
+
+/// Debt of `user`'s ME ID across all its addresses, for Roots. Reuses the prices in `h`; an
+/// asset only another address owes is priced here and fails if its price is unavailable.
+pub fn identity_debt_usd(
+    deps: Deps,
+    user: &Addr,
+    now: u64,
+    h: &Health,
+) -> Result<Decimal256, ContractError> {
+    let Some(did) = ADDRESS_DID.may_load(deps.storage, user)? else {
+        return Ok(Decimal256::zero());
+    };
+    let mut debts = vec![];
+    for item in DID_DEBT
+        .prefix(&did)
+        .range(deps.storage, None, None, Order::Ascending)
+    {
+        let (key, scaled) = item?;
+        let mut reserve = load_reserve(deps.storage, &key)?;
+        reserve.accrue(now)?;
+        debts.push((reserve, scaled));
+    }
+    let missing = debts
+        .iter()
+        .filter(|(r, _)| !h.prices.contains_key(&r.key()))
+        .map(|(r, _)| r.config.asset.clone())
+        .collect();
+    let more = query_prices(deps, missing)?;
+    let mut total = Decimal256::zero();
+    for (r, scaled) in &debts {
+        let price = h
+            .prices
+            .get(&r.key())
+            .or_else(|| more.get(&r.key()))
+            .copied()
+            .ok_or_else(|| ContractError::PriceUnavailable {
+                reason: format!("oracle returned no price for {}", r.key()),
+            })?;
+        total = total.checked_add(value_usd(r.debt_of(*scaled)?, price, r.config.decimals)?)?;
+    }
+    Ok(total)
 }
 
 fn query_prices(
@@ -211,7 +222,7 @@ pub fn ensure_withdraw_capacity(deps: Deps, user: &Addr, now: u64) -> Result<(),
     if !has_debt(&position) {
         return Ok(());
     }
-    let h = health(deps, user, now, &position)?;
+    let h = health(deps, &position)?;
     if h.debt_usd > h.withdraw_capacity_usd {
         return Err(ContractError::WithdrawCapacityExceeded {});
     }

@@ -34,7 +34,7 @@ pub fn liquidate(
 
     // Everything is priced once, before any state changes.
     let position = load_position(deps.as_ref(), &user, now)?;
-    let h = health(deps.as_ref(), &user, now, &position)?;
+    let h = health(deps.as_ref(), &position)?;
     let hf = h
         .health_factor()?
         .ok_or(ContractError::NotLiquidatable {})?;

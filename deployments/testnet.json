@@ -7,9 +7,9 @@
       "txHash": "DAE5EC5AC9198704B5E05514EBFF91FA4716D4FA19A6AFC5DF3B10048359DFE5"
     },
     "identity": {
-      "codeId": 153,
-      "checksum": "3fb4b5b19259b8c8f66037abffea1a872f4dc7f538fbd938100b2a21c8ae36d8",
-      "txHash": "227550705649D9F758447756299A47BB18FC4C593EC1A92D376AA6DB579E38B3"
+      "codeId": 182,
+      "checksum": "ea4c27c8376c7e4d7ad6e5e0fa840f9716134dec575a5559de6c5eb1dabfb323",
+      "txHash": "5512B36552699DD44C4028D539E1CBAA07E4EDCD6C506EF4C0DA70B24505C72B"
     },
     "test_token": {
       "codeId": 154,
@@ -22,9 +22,9 @@
       "txHash": "01FF32EB932C53074FA08FBA31AC36E748766BCAF1DD475DD0547ED2A93189EF"
     },
     "market": {
-      "codeId": 157,
-      "checksum": "905ddf421f0ad89933ec3830cc3c90568551d6e4f74d8aa8e10c50b5ef73c8bf",
-      "txHash": "FD5EFE4556C597D10DB027CF522279C0286591FDD5286B232CFF66E0D2340133"
+      "codeId": 183,
+      "checksum": "cb19e89dd89d314f7da54c9eccdd7d3acab154642580d41a348318d6d8ee584b",
+      "txHash": "C849B787E81B4BFF8D8846758552EC3F330C5256CA2746B43BFC5456E5FD0B72"
     },
     "faucet": {
       "codeId": 159,
@@ -45,8 +45,8 @@
     },
     "identity": {
       "address": "me1jw6edk3qe0erjcqkeetgmaan6d6d02gmyr5l0nskzgeekntmmv6q92gskr",
-      "codeId": 153,
-      "txHash": "FEAA51A104107708EB589A44BD9B9E808B2F9174AE1A34E0231893D6DD64ECFD"
+      "codeId": 182,
+      "txHash": "E8B8284BFDFFF1C6B2786CC8D5E78321B50114E2C7BCF3BD35A62AA9CB55C582"
     },
     "testUSD": {
       "address": "me1d7lnpj23zv7wwr2r8dc8gdf8xffqjka03wu99vvh9awhhw6ttjgq0eevvw",
@@ -65,8 +65,8 @@
     },
     "market": {
       "address": "me10vfkeqwy8956knezgfxmpjehkf2rlfy9w8c2ez52ss5rd2935qvs9ve8g4",
-      "codeId": 157,
-      "txHash": "24C689F6C4BA85D2030C5CE4B680F2F4C96763985DD8D800678FB680561CDEBE"
+      "codeId": 183,
+      "txHash": "400447444DAA95392C99B0AA595601FCAC222CDE51BE5F03AEF56FB12B87E1B2"
     },
     "faucet": {
       "address": "me1f3v6zhmrcg5x64dd3u5zdzc9het0760zv5vta44nh3jkvxvl36pswmzurf",

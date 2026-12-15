@@ -11,8 +11,8 @@ use dandelion_types::market::ReserveStatus;
 
 use crate::error::ContractError;
 use crate::health::{
-    can_enable_collateral, ensure_withdraw_capacity, health, isolated_collateral, load_position,
-    query_profile,
+    can_enable_collateral, ensure_withdraw_capacity, health, identity_debt_usd,
+    isolated_collateral, load_position, query_profile,
 };
 use crate::reserve::face_value;
 use crate::state::{
@@ -213,16 +213,18 @@ pub fn borrow(
         }
         RESERVES.save(deps.storage, &iso_key, &iso)?;
     }
-    let h = health(deps.as_ref(), &user, now, &position)?;
+    let h = health(deps.as_ref(), &position)?;
     if h.debt_usd
         > h.withdraw_capacity_usd
             .checked_mul(profile.ltv_multiplier)?
     {
         return Err(ContractError::BorrowCapacityExceeded {});
     }
+    // Roots tracks the identity's peak debt. If another address owes an asset with no price right
+    // now, this address's debt stands in; the borrow itself must not fail over it.
     let callback = IdentityMsg::OnBorrow {
         did: did.clone(),
-        debt_usd: h.identity_debt_usd,
+        debt_usd: identity_debt_usd(deps.as_ref(), &user, now, &h).unwrap_or(h.debt_usd),
     };
     Ok(Response::new()
         .add_message(asset.transfer_msg(amount, &recipient)?)

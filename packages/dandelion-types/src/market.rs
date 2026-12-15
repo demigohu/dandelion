@@ -256,8 +256,9 @@ pub struct Valuation {
     pub borrow_capacity_usd: Decimal256,
     /// Most total debt allowed after a withdrawal (max LTV, any tier).
     pub withdraw_capacity_usd: Decimal256,
-    /// Debt of the user's identity across all its addresses.
-    pub identity_debt_usd: Decimal256,
+    /// Debt of the user's ME ID across all its addresses; None while one of those debts has no
+    /// price.
+    pub identity_debt_usd: Option<Decimal256>,
 }
 
 #[cw_serde]
