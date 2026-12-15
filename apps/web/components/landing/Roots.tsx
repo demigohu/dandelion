@@ -31,12 +31,11 @@ export function Roots() {
       <div className="relative mx-auto max-w-[1440px] px-4 md:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.03em]">
-            <Rise text="Repay cleanly and your Roots grow" />
+            <Rise text="Repay to zero and your Roots grow" />
           </h2>
           <Reveal delay={0.15}>
             <p className="mx-auto mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-2">
-              Roots is a repayment score from 0 to 5 that belongs to your ME ID. Five Roots and no liquidations move you to
-              Puff, the best terms in the pool.
+              Roots is a repayment score from 0 to 5. It belongs to your ME ID, so it counts on every wallet you use.
             </p>
             <div className="mx-auto mt-10 max-w-sm">
               <div className="flex gap-1.5" aria-hidden="true">
@@ -52,8 +51,7 @@ export function Roots() {
           {RULES.map((r, i) => (
             <li key={r} className={OFFSET[i]}>
               <Reveal delay={i * 0.05} className="engraved bg-paper p-7 shadow-[0_12px_32px_rgb(31_46_38/0.10)]">
-                <p className="text-right font-display text-sm italic text-ink-3">No {String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-4 font-display text-lg leading-snug">{r}</p>
+                <p className="font-display text-lg leading-snug">{r}</p>
               </Reveal>
             </li>
           ))}

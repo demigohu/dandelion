@@ -1,7 +1,7 @@
 # Dandelion — Product Requirements Document
 
-> **Identity-powered lending on Meta Earth.**
-> Borrow against MEC. Your ME ID, not your number of wallets, decides how much you can borrow.
+> **Lending on ME Hub that knows who is borrowing.**
+> Lenders earn interest. Borrowers need an ME ID, and its KYC level and repayment record set how much of their collateral they can borrow against.
 
 | | |
 |---|---|

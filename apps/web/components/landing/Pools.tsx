@@ -34,7 +34,7 @@ export function Pools() {
               </div>
               <Figure label="Supplied" value={usd(toUsd(m, m.reserve.total_supplied))} />
               <Figure label="Lenders earn" value={percent(apy(m.reserve.state.liquidity_rate))} />
-              <Figure label="Borrowers pay" value={p.borrow_enabled ? percent(apy(m.reserve.state.borrow_rate)) : "None"} />
+              <Figure label="Borrowers pay" value={p.borrow_enabled ? percent(apy(m.reserve.state.borrow_rate)) : "-"} />
             </div>
           );
         })}

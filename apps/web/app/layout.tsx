@@ -23,7 +23,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "Dandelion",
-  description: "Identity-powered lending on Meta Earth. Lend and borrow on ME Hub, with limits set by your ME ID.",
+  description: "Lend and borrow on ME Hub. Your ME ID's KYC level and repayment record set how much of your collateral you can borrow against.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

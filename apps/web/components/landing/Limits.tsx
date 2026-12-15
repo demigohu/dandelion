@@ -28,8 +28,7 @@ export function Limits() {
         </h2>
         <Reveal delay={0.15}>
           <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-ink-2">
-            Pick a collateral and a value. Your tier sets how much of that collateral you can borrow against. Supply more and
-            you can borrow more, with no cap per person.
+            Pick a collateral and a value. Your tier sets how much of that collateral you can borrow against.
           </p>
         </Reveal>
       </div>

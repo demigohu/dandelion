@@ -42,8 +42,8 @@ export function Dashboard() {
             <div>
               <h2 className="font-display text-3xl">Connect to see your positions</h2>
               <p className="mt-2 max-w-[60ch] text-ink-2">
-                Dandelion works with the Meta Earth Wallet extension. Your ME Pass account connects as it is, and the app reads your
-                ME ID from the chain.
+                Connect your ME Pass account with the Meta Earth Wallet extension. The app reads your ME ID from the chain, and you
+                need one only to borrow.
               </p>
               {walletError && (
                 <p role="alert" className="mt-3 text-sm text-danger">
@@ -81,7 +81,7 @@ function nextStep(p: Profile, now: number): string {
   if (!p.active) return "Your ME ID is not active. Activate it in ME Pass to borrow.";
   if (p.tier === "seed") return "Complete KYC in ME Pass to start borrowing as Sprout.";
   if (p.tier === "sprout") return "Reach KYC level 2 in ME Pass for Bloom: 80% of each asset's LTV instead of 60%.";
-  if (p.tier === "puff") return "You have the best terms in the pool. A liquidation would take them away.";
+  if (p.tier === "puff") return "You get the full LTV of every asset. A liquidation would move you back to Bloom for good.";
   if (p.roots.ever_liquidated) {
     const locked = now > 0 && p.roots.lockout_until > now;
     if (!locked) return "A past liquidation closed Puff for this ME ID. Bloom terms stay, and Roots still count.";
@@ -336,7 +336,7 @@ function AssetsToBorrow() {
                     />
                   </td>
                   <td className={tdNum}>
-                    {lim && "max" in lim ? <ValuePair m={m} amount={lim.max} /> : <span className="font-sans text-ink-3" title={lim && "blocked" in lim ? lim.blocked : undefined}>None</span>}
+                    {!lim ? "-" : "max" in lim ? <ValuePair m={m} amount={lim.max} /> : <span className="font-sans text-ink-3" title={lim.blocked}>None</span>}
                   </td>
                   <td className={`${tdNum} ${wide}`}>{percent(apy(m.reserve.state.borrow_rate))}</td>
                   <td className={`${td} text-right`}>

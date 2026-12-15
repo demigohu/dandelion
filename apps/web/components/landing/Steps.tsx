@@ -3,7 +3,7 @@ import { Reveal, Rise } from "./motion";
 const STEPS = [
   {
     title: "Supply collateral",
-    body: "MEC or testBTC. MEC is isolated, so it backs testUSD loans only, up to 50,000 USD across all borrowers.",
+    body: "testUSD, testBTC or MEC. MEC is isolated, so it can back only testUSD loans, up to 50,000 USD across all borrowers.",
   },
   {
     title: "Borrow against it",

@@ -119,7 +119,7 @@ export function limit(
 
   if (action === "supply") {
     if (status !== "active") return { blocked: `${m.asset.symbol} is ${status}. Supplying opens again when it is active.` };
-    if (ctx.wallet <= 0n) return { blocked: `Your wallet holds no ${m.asset.symbol}. ${m.asset.symbol === "MEC" ? "Get testnet MEC from the ME Hub faucet." : "Claim some from the faucet."}` };
+    if (ctx.wallet <= 0n) return { blocked: `Your wallet holds no ${m.asset.symbol}. ${m.asset.symbol === "MEC" ? "Get testnet MEC from the ME Hub faucet." : "Claim test tokens from the menu under your address."}` };
     const room = p.supply_cap ? BigInt(p.supply_cap) - BigInt(m.reserve.total_supplied) : ctx.wallet;
     if (room <= 0n) return { blocked: `${m.asset.symbol} has reached its supply cap.` };
     return min({ max: ctx.wallet, why: "your wallet balance" }, { max: room, why: "the pool's supply cap" });

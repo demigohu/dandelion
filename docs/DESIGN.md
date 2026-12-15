@@ -76,7 +76,7 @@ Eyebrows are allowed here because the reference relies on them, but at most one 
 - **Primary action.** Forest pill with a double frame: an inner 1px `seed` line inset 4px, a 6px ring glyph on each side of the label, label in Playfair 20px. On desktop it is pinned bottom centre on the landing ("Open app").
 - **Secondary action.** Transparent pill, 1px ink border, 14px uppercase sans label.
 - **Tag.** Pill, `paper-2` fill, 12px uppercase sans 600.
-- **Engraved card.** For tiers, testimonial-like facts and Roots: paper card, 16px radius, inner 1px frame inset 8px, a numbered corner in italic serif ("No 03").
+- **Engraved card.** For tiers, testimonial-like facts and Roots: paper card, 16px radius, inner 1px frame inset 8px, a numbered corner in italic serif ("No 03") only where order matters, as on the roadmap.
 - **List row.** Full width, hairline between rows, tags left, giant serif name centre, data right (used for markets on the landing and for tiers).
 
 ## 4. Motion
@@ -101,7 +101,7 @@ Everything collapses to static under `prefers-reduced-motion`.
 3. **Statement panel** (forest inset panel). "Borrow against MEC. Your ME ID sets the limit", centred serif, italic last phrase, with two or three small framed images around it (flower renders, ME Pass card).
 4. **Borrowing power.** The calculator as an engraved card: collateral, value, and what each tier can borrow.
 5. **Tiers as list rows.** Seed, Sprout, Bloom, Puff in giant serif, tags left (KYC level), share of LTV right.
-6. **Roots.** Engraved cards numbered No 01 to No 05 scattered on a column grid (the testimonial pattern), each one a Roots rule; the Roots meter fills as you scroll.
+6. **Roots.** Engraved cards scattered on a column grid (the testimonial pattern), each one a Roots rule; the Roots meter fills as you scroll.
 7. **The liquidation moment** (forest-deep inset panel). The 3D Meshy flower lives here only: the seed head blows away when the visitor presses "See a liquidation". Copy explains who pays, in order.
 8. **Live pools.** List rows: asset name in serif, tags (Collateral only, Isolated), rates and size right.
 9. **Roadmap.** Horizontal row of engraved cards.

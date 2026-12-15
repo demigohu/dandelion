@@ -113,7 +113,7 @@ export function MarketsPage() {
                         <td className={`${tdNum} ${wide}`}>{p.borrow_enabled ? percent(apy(m.reserve.state.borrow_rate)) : "-"}</td>
                         <td className={`${tdNum} ${wide}`}>{p.borrow_enabled ? <ValuePair m={m} amount={m.reserve.state.cash} /> : "-"}</td>
                         <td className={`${tdNum} ${wide}`}>
-                          {ltv === 0 ? "None" : !address || !profile ? `up to ${percent(ltv, 0)}` : profile.tier === "seed" ? <span className="font-sans text-ink-3">Needs ME ID</span> : percent(ltv * mult, 0)}
+                          {ltv === 0 ? "None" : !address || !profile ? percent(ltv, 0) : profile.tier === "seed" ? <span className="font-sans text-ink-3">Needs ME ID</span> : percent(ltv * mult, 0)}
                           {p.debt_ceiling_usd && <span className="block font-sans text-xs text-ink-3">Isolated</span>}
                         </td>
                         <td className={`${td} text-right`}>

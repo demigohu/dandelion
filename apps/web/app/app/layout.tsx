@@ -7,7 +7,7 @@ import { TxStatus } from "@/components/app/TxStatus";
 
 export const metadata: Metadata = {
   title: "Dandelion app",
-  description: "Supply, borrow and repay on Dandelion, with limits set by your ME ID.",
+  description: "Supply, borrow and repay on Dandelion. Your ME ID sets how much of your collateral you can borrow against.",
 };
 
 export default function AppLayout({ children }: LayoutProps<"/app">) {

@@ -11,7 +11,7 @@ export function Paths() {
         <h2 className="mt-4 font-display text-5xl tracking-[-0.03em]">Lend</h2>
         <p className="mt-6 leading-relaxed text-ink-2">
           Supply testUSD or testBTC to a shared pool. Borrowers pay interest on what they take, and lenders receive it after a
-          10 to 20% treasury share. Flash loans add a fee on top.
+          10 to 20% treasury share. Flash loans pay a 0.09% fee, and 70% of it goes to lenders.
         </p>
         <LendRates />
         <p className="mt-6 leading-relaxed text-ink-2">
@@ -35,7 +35,7 @@ export function Paths() {
           There is no cap per person. 100,000 USD of testBTC lets a Bloom borrower take up to 56,000 USD.
         </p>
         <p className="mb-10 mt-4 leading-relaxed text-ink-2">
-          Repay on time and your ME ID earns Roots, a repayment record that belongs to you, so better terms follow you to any
+          Repay a loan to zero and your ME ID earns a Root. Roots belong to the identity, so better terms follow you to any
           wallet.
         </p>
         <Link href="/app" className="btn btn-primary mt-auto w-fit">
