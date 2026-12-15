@@ -4,11 +4,22 @@ Lending on ME Hub that knows who is borrowing.
 
 Dandelion is a pooled money market on Meta Earth's ME Hub (CosmWasm). Lenders supply assets to shared pools and earn interest. Borrowers post collateral and borrow from those pools, and every borrow reads the borrower's **ME ID** on-chain, in the same transaction, through the ME Hub DID module. The KYC level and repayment record of that ME ID set how much of their collateral a borrower can use.
 
-Built for the HARBOR Hackathon, Track 1 (On-chain Finance and Trading). Live on ME Hub testnet `mechain_400-1` at **[dandelionfi.fun](https://dandelionfi.fun)**. Test assets have no value and the contracts are not audited.
+Built by team **UnderGround** for the HARBOR Hackathon, Track 1 (On-chain Finance and Trading). Live on ME Hub testnet `mechain_400-1` at **[dandelionfi.fun](https://dandelionfi.fun)**. Test assets have no value and the contracts are not audited.
+
+![Dandelion landing page](docs/img/landing.jpg)
+
+## Try it in two minutes
+
+1. Install the Meta Earth Wallet extension and open [dandelionfi.fun/app](https://dandelionfi.fun/app). Connect your ME Pass account; the app reads its ME ID from the chain and shows your tier.
+2. Open the address menu (top right) and claim test tokens: 1,000 testUSD and 0.05 testBTC. Gas is MEC from the ME Hub testnet faucet.
+3. Supply testUSD or testBTC. Lending works with or without an ME ID.
+4. With an active ME ID, borrow against your collateral. The dialog shows the limit, your health factor after the loan and the rate before you sign.
+
+![Dashboard of a Bloom borrower](docs/img/dashboard.jpg)
 
 ## Who it is for
 
-- **MEC holders** who need dollars without selling their MEC. ME Hub has no money market today, so selling is the only way.
+- **MEC holders** who need dollars but want to keep their MEC.
 - **Lenders** who want interest on stablecoins and BTC on ME Hub. Lending needs no ME ID.
 - **Liquidators and integrators**: liquidation and flash loans are open to any address.
 
@@ -33,6 +44,28 @@ The liquidation threshold is the same for every tier, so a tier change never mak
 - **Identity never blocks a way out.** Supply, withdraw and repay do not depend on the identity contract, and the market's callbacks to it are sent with `reply_on_error`.
 - **MEC as native collateral.** MEC has no market price yet, so it uses an admin reference price, a 50% max LTV and isolation: it can back only testUSD loans, up to 50,000 USD across all borrowers.
 - **Meta Earth Wallet.** The frontend signs through the Meta Earth Wallet extension, so ME Pass accounts (Ethereum-style `ethsecp256k1` keys) connect as they are.
+
+### What happens in one borrow
+
+```mermaid
+sequenceDiagram
+    participant W as Meta Earth Wallet
+    participant M as market
+    participant I as identity
+    participant D as ME Hub DID module
+    participant O as oracle
+    W->>M: Borrow (signed by the ME Pass account)
+    M->>I: Profile(address)
+    I->>D: /metaearth.did.Query/Did
+    D-->>I: did, status, kycLevel
+    I-->>M: tier, share of LTV, Roots
+    M->>O: prices of the position's assets
+    M->>M: caps, cash, isolation, debt ≤ collateral × LTV × share
+    M-->>W: testUSD sent
+    M->>I: OnBorrow(did) for Roots, reply_on_error
+```
+
+All of this runs in the borrow transaction itself. If any check fails, nothing moves.
 
 ## Safety
 
@@ -63,8 +96,8 @@ Chain `mechain_400-1`. Each link is the latest instantiate or migrate transactio
 
 | Contract | Address | Code ID |
 |---|---|---|
-| market | [`me10vfkeqwy8956knezgfxmpjehkf2rlfy9w8c2ez52ss5rd2935qvs9ve8g4`](https://www.explorer-testnet.me/en-US/tx/24C689F6C4BA85D2030C5CE4B680F2F4C96763985DD8D800678FB680561CDEBE) | 157 |
-| identity | [`me1jw6edk3qe0erjcqkeetgmaan6d6d02gmyr5l0nskzgeekntmmv6q92gskr`](https://www.explorer-testnet.me/en-US/tx/FEAA51A104107708EB589A44BD9B9E808B2F9174AE1A34E0231893D6DD64ECFD) | 153 |
+| market | [`me10vfkeqwy8956knezgfxmpjehkf2rlfy9w8c2ez52ss5rd2935qvs9ve8g4`](https://www.explorer-testnet.me/en-US/tx/400447444DAA95392C99B0AA595601FCAC222CDE51BE5F03AEF56FB12B87E1B2) | 183 |
+| identity | [`me1jw6edk3qe0erjcqkeetgmaan6d6d02gmyr5l0nskzgeekntmmv6q92gskr`](https://www.explorer-testnet.me/en-US/tx/E8B8284BFDFFF1C6B2786CC8D5E78321B50114E2C7BCF3BD35A62AA9CB55C582) | 182 |
 | oracle | [`me1748m4qsrnvxfjyr8wpdz25857g0v35tmd6qcfjxy66e8cpdnapjswpvycm`](https://www.explorer-testnet.me/en-US/tx/08F988A53D094E79DC12D56F295D1AE5D870DFEA1071A63E75B9B8E88A2E2E5A) | 155 |
 | address-provider | [`me10r56qjttw0lx6kkxtjm90pcprscnm9794zlrdl8274s8rtr24yusk47ckq`](https://www.explorer-testnet.me/en-US/tx/2CFF7DDDBC92E79DA7475BD678F7B6B62D0EB3449AFB4BAA1F4A14404099AA48) | 152 |
 | faucet | [`me1f3v6zhmrcg5x64dd3u5zdzc9het0760zv5vta44nh3jkvxvl36pswmzurf`](https://www.explorer-testnet.me/en-US/tx/0B64E8188415B89A1340C2BD98C910242FFB385348A0098FE1C42CED54A2476C) | 159 |
@@ -74,11 +107,23 @@ Chain `mechain_400-1`. Each link is the latest instantiate or migrate transactio
 
 Setup transactions (seed mints, oracle sources, faucet minter rights, seed liquidity) are recorded in [`deployments/testnet.json`](deployments/testnet.json).
 
+### Transactions that show the ME ID at work
+
+| What | Transaction | What to look for in its events |
+|---|---|---|
+| Borrow by an ME ID holder | [`8CFB40AF…`](https://www.explorer-testnet.me/en-US/tx/8CFB40AF4BD37C995248D917495859AD2B3DC772C9155E1EBFF80747A58E90C0) | market `borrow` carries `did: 2612091436785`; identity runs `on_borrow` for that DID |
+| Repay to zero | [`23F12B6E…`](https://www.explorer-testnet.me/en-US/tx/23F12B6E814661546780E521617A5E35B4929FC213FABC6D8C43F8201424874E) | market `repay` with the DID, then identity `roots_earned`: the Root goes to the identity, not the wallet |
+| Supply from a wallet with no ME ID | [`C4D8D5AB…`](https://www.explorer-testnet.me/en-US/tx/C4D8D5ABD44C117DBD296E1E5B59ABA0142F73864450E57440CFD60A6104CCF4) | market `supply` by `me1ushj9…fh52l`: lending needs no ME ID, while the same wallet's borrow is refused |
+| Risk admin retunes a reserve | [`DCB66BC4…`](https://www.explorer-testnet.me/en-US/tx/DCB66BC43671D9DE41A1C113C82758FAD9108F2498A2C764241A0DB557FD70B2) | market `update_reserve` (testUSD rate curve) |
+| Contract upgrade | [`40044744…`](https://www.explorer-testnet.me/en-US/tx/400447444DAA95392C99B0AA595601FCAC222CDE51BE5F03AEF56FB12B87E1B2) | market `migrate` to 0.2.1, same address, state kept |
+
 ## Run it
 
 ### Contracts
 
 Rust 1.80.0 is pinned in `rust-toolchain.toml`, because ME Hub runs wasmvm 1.4.1.
+
+52 Rust tests: unit tests per contract, integration tests over the full deployment, and property tests for the pool invariants.
 
 ```sh
 cargo test                                   # unit, integration and proptest invariant tests
