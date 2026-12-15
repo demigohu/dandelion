@@ -80,7 +80,7 @@ function nextStep(p: Profile, now: number): string {
   if (!p.did) return "Create an ME ID in ME Pass to borrow. You can supply and earn without one.";
   if (!p.active) return "Your ME ID is not active. Activate it in ME Pass to borrow.";
   if (p.tier === "seed") return "Complete KYC in ME Pass to start borrowing as Sprout.";
-  if (p.tier === "sprout") return "Reach KYC level 2 in ME Pass for Bloom: 80% of each asset's LTV and a 200 USD limit.";
+  if (p.tier === "sprout") return "Reach KYC level 2 in ME Pass for Bloom: 80% of each asset's LTV instead of 60%.";
   if (p.tier === "puff") return "You have the best terms in the pool. A liquidation would take them away.";
   if (p.roots.ever_liquidated) {
     const locked = now > 0 && p.roots.lockout_until > now;
