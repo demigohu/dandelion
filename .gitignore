@@ -20,3 +20,6 @@ docs/ref/
 
 # Raw GPT-image sources for the line art; the converted files live in apps/web/public/art/
 /art/*.png
+
+# Local editor settings (toolchain path is machine-specific)
+.vscode/
