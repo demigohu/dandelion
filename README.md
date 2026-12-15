@@ -19,8 +19,9 @@ Built by team **UnderGround** for the HARBOR Hackathon, Track 1 (On-chain Financ
 
 ## Who it is for
 
-- **MEC holders** who need dollars but want to keep their MEC.
-- **Lenders** who want interest on stablecoins and BTC on ME Hub. Lending needs no ME ID.
+- **ME ID holders who borrow.** A verified KYC level and a clean repayment record earn a larger share of their collateral's value. That record (Roots) belongs to the ME ID, so it follows the person to any wallet.
+- **Lenders.** Every borrower in the pool is a verified person with an active ME ID, and switching wallets cannot wipe a borrower's history. Lending itself needs no ME ID: anyone can supply and earn.
+- **The ME ecosystem.** Dandelion is built to be the lending hub of ME Network. Today it runs on ME Hub with MEC, testUSD and testBTC. Next come assets from ME RollApps and other chains over MBC, and Roots that other ME apps can read as a credit record.
 - **Liquidators and integrators**: liquidation and flash loans are open to any address.
 
 ## How borrowing works
